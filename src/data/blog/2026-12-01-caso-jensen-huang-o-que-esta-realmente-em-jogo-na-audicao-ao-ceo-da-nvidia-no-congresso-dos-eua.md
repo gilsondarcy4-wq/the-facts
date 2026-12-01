@@ -5,7 +5,7 @@ title: >-
 author: Redação The Fact
 pubDatetime: 2026-12-01T22:17
 featured: true
-draft: false
+draft: true
 tags:
   - Atualidade
 ogImage: /assets/IMG_2042.jpeg
