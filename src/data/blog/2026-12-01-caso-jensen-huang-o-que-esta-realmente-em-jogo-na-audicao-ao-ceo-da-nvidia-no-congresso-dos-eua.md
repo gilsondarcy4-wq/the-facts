@@ -3,7 +3,7 @@ title: >-
   Caso Jensen Huang: o que está realmente em jogo na audição ao CEO da NVIDIA no
   Congresso dos EUA
 author: Redação The Fact
-pubDatetime: 2026-12-01T22:10
+pubDatetime: 2026-12-01T22:11:00Z
 featured: true
 draft: false
 tags:
