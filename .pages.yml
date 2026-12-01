@@ -5,7 +5,7 @@ content:
   - name: noticias
     label: Notícias
     type: collection
-    path: src/data/blog
+    path: src/content/blog
     view:
       fields: [title, pubDatetime, featured, draft]
     fields:
