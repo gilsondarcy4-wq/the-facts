@@ -1,0 +1,49 @@
+media:
+  input: public/assets
+  output: /assets
+content:
+  - name: noticias
+    label: Notícias
+    type: collection
+    path: src/data/blog
+    view:
+      fields: [title, pubDatetime, featured, draft]
+    fields:
+      - name: title
+        label: Título da Notícia
+        type: string
+        required: true
+      - name: author
+        label: Autor
+        type: string
+        default: Redação The Fact
+      - name: pubDatetime
+        label: Data de Publicação
+        type: date
+        options:
+          time: true
+        required: true
+      - name: featured
+        label: Destaque na Primeira Página
+        type: boolean
+        default: false
+      - name: draft
+        label: Rascunho (não publicar ainda)
+        type: boolean
+        default: false
+      - name: tags
+        label: Secções / Categorias
+        type: string
+        list: true
+        default:
+          - Atualidade
+      - name: ogImage
+        label: Imagem de Capa
+        type: image
+      - name: description
+        label: Resumo da Notícia
+        type: text
+        required: true
+      - name: body
+        label: Corpo da Notícia
+        type: rich-text
