@@ -4,7 +4,7 @@ title: >-
   Congresso dos EUA
 author: Redação The Fact
 pubDatetime: 2026-12-01T22:17
-featured: false
+featured: true
 draft: false
 tags:
   - Atualidade
