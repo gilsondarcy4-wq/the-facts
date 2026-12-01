@@ -8,7 +8,7 @@ export default defineAstroPaperConfig({
     author: "Redação The Facts",
     profile: "https://pages.dev",
     ogImage: "default-og.jpg",
-    lang: "pt",
+    lang: "en",
     timezone: "Europe/Lisbon",
     dir: "ltr",
   },
