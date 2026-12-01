@@ -1,6 +1,6 @@
 media:
-  input: public/assets
-  output: /assets
+  input: src/assets/images
+  output: ../../assets/images
 content:
   - name: noticias
     label: Notícias
@@ -23,7 +23,7 @@ content:
         type: date
         options:
           time: true
-          format: "yyyy-MM-dd'T'HH:mm:ss'Z'"
+          format: "yyyy-MMdd'T'HH:mm:ss'Z'"
         required: true
       - name: featured
         label: Destaque na Primeira Página
@@ -39,7 +39,7 @@ content:
         list: true
         default:
           - Atualidade
-      - name: ogImage
+      - name: coverImage
         label: Imagem de Capa
         type: image
       - name: description
