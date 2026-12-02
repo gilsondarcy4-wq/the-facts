@@ -6,17 +6,13 @@ import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-const { socials, posts: postsConfig } = config;
-
+const { posts: postsConfig } = config;
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
 
 const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
@@ -33,44 +29,28 @@ const homePath = getRelativeLocaleUrl(locale, "");
     data-home-path={homePath}
     class="app-layout my-1"
   >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
-      <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        Os Factos Primeiro.
-      </h1>{" "}
+    <!-- Faixa Editorial Compacta -->
+    <section
+      id="hero"
+      class="border-border bg-muted/20 mt-4 flex items-center justify-between gap-4 rounded-lg border px-4 py-3"
+    >
+      <div>
+        <p class="text-accent text-xs font-bold tracking-wider uppercase">
+          Os Factos Primeiro
+        </p>
+        <p class="mt-0.5 text-xs leading-relaxed opacity-85 sm:text-sm">
+          Informação rigorosa, atualidade e análise independente pela redação do The Facts.
+        </p>
+      </div>
       <a
         target="_blank"
         href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
-        class="inline-block"
-        aria-label="RSS Feed"
-        title="RSS Feed"
+        class="hover:text-accent shrink-0 p-2 opacity-80 transition hover:opacity-100"
+        aria-label="Feed RSS"
+        title="Feed RSS"
       >
-        <IconRss
-          width={20}
-          height={20}
-          class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
-        />
-        <span class="sr-only">RSS Feed</span>
+        <IconRss width={18} height={18} class="stroke-accent stroke-2" />
       </a>
-
-      <p>
-        Informação rigorosa, atualidade e análise independente. 
-Acompanhe as principais notícias e 
-reportagens verificadas pela redação do The Facts.
-      </p>
-      <p class="mt-2">
-        
-       
-      </p>
-      {
-        socials.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">
-              {t.home.socialLinks}:
-            </div>
-            <Socials />
-          </div>
-        )
-      }
     </section>
 
     {
@@ -78,13 +58,16 @@ reportagens verificadas pela redação do The Facts.
         <section
           id="featured"
           class:list={[
-            "pt-12 pb-6",
+            "pt-8 pb-4",
             { "border-border border-b": recentPosts.length > 0 },
           ]}
         >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.featured}
-          </h2>
+          <div class="mb-2 flex items-center gap-2.5">
+            <span class="bg-accent h-5 w-1.5 rounded-full" />
+            <h2 class="text-lg font-extrabold tracking-wider uppercase sm:text-xl">
+              Em Destaque
+            </h2>
+          </div>
           <ul>
             {featuredPosts.map(data => (
               <Card variant="h3" {...data} />
@@ -96,10 +79,13 @@ reportagens verificadas pela redação do The Facts.
 
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
+        <section id="recent-posts" class="pt-8 pb-4">
+          <div class="mb-2 flex items-center gap-2.5">
+            <span class="bg-accent h-5 w-1.5 rounded-full" />
+            <h2 class="text-lg font-extrabold tracking-wider uppercase sm:text-xl">
+              Últimas Notícias
+            </h2>
+          </div>
           <ul>
             {recentPosts.slice(0, postsConfig.perIndex).map(data => (
               <Card variant="h3" {...data} />
@@ -110,9 +96,12 @@ reportagens verificadas pela redação do The Facts.
     }
 
     <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
+      <LinkButton
+        href={getRelativeLocaleUrl(locale, "posts")}
+        class="border-border hover:border-accent inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-bold tracking-wide uppercase transition"
+      >
+        <span>Ver todas as notícias</span>
+        <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
       </LinkButton>
     </div>
   </main>
