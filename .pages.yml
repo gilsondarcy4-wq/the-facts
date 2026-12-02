@@ -5,7 +5,7 @@ content:
   - name: noticias
     label: Notícias
     type: collection
-    path: src/data/blog
+    path: src/content/posts
     subfolders: true
     view:
       fields: [title, pubDatetime, featured, draft]
@@ -17,7 +17,7 @@ content:
       - name: author
         label: Autor
         type: string
-        default: Redação The Fact
+        default: Redação The Facts
       - name: pubDatetime
         label: Data de Publicação
         type: date
@@ -39,7 +39,7 @@ content:
         list: true
         default:
           - Atualidade
-      - name: coverImage
+      - name: ogImage
         label: Imagem de Capa
         type: image
       - name: description
