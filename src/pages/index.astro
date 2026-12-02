@@ -36,7 +36,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
     id="main-content"
     data-layout="index"
     data-home-path={homePath}
-    class="app-layout my-1"
+    class="app-layout index-compact my-1"
   >
     <!-- Faixa Editorial Compacta -->
     <section
@@ -122,6 +122,12 @@ const homePath = getRelativeLocaleUrl(locale, "");
   </main>
   <Footer />
 </Layout>
+
+<style>
+  :global(.index-compact li > p) {
+    display: none;
+  }
+</style>
 
 <script>
   document.addEventListener("astro:page-load", () => {
