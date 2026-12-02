@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { getPostUrl } from "@/utils/getPostPaths";
+import { Image } from "astro:assets";
+import { getPostUrl } from "@/utils/getPostUrl";
 import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
 
@@ -10,22 +11,59 @@ type Props = {
 
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 
-const { title, description, ...props } = data;
+const { title, description, ogImage, tags, ...props } = data;
+const postUrl = getPostUrl(id, filePath, Astro.currentLocale);
 ---
 
-<li class="my-6">
-  <a
-    href={getPostUrl(id, filePath, Astro.currentLocale)}
-    class:list={[
-      "text-accent inline-block text-lg font-medium",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
-    <Heading transition:name={toTransitionName(id)}>
-      {title}
-    </Heading>
-  </a>
-  <Datetime {...props} />
-  <p>{description}</p>
+<li class="my-8 overflow-hidden rounded-xl border border-border bg-muted/20 shadow-sm transition hover:shadow-md">
+  {
+    ogImage && (
+      <a href={postUrl} class="block overflow-hidden">
+        {typeof ogImage === "string" ? (
+          <img
+            src={ogImage}
+            alt={title}
+            class="h-56 w-full object-cover transition duration-300 hover:scale-105 sm:h-64"
+            loading="lazy"
+          />
+        ) : (
+          <Image
+            src={ogImage}
+            alt={title}
+            class="h-56 w-full object-cover transition duration-300 hover:scale-105 sm:h-64"
+          />
+        )}
+      </a>
+    )
+  }
+
+  <div class="p-5">
+    {
+      tags && tags.length > 0 && (
+        <span class="mb-2 inline-block rounded bg-accent/15 px-2.5 py-0.5 text-xs font-bold tracking-wider text-accent uppercase">
+          {tags[0]}
+        </span>
+      )
+    }
+
+    <a
+      href={postUrl}
+      class="block text-accent decoration-dashed underline-offset-4 hover:underline focus-visible:no-underline focus-visible:underline-offset-0"
+    >
+      <Heading
+        transition:name={toTransitionName(title)}
+        class="text-xl font-bold leading-snug sm:text-2xl"
+      >
+        {title}
+      </Heading>
+    </a>
+
+    <div class="mt-2">
+      <Datetime {...props} />
+    </div>
+
+    <p class="mt-3 text-sm leading-relaxed opacity-90 sm:text-base">
+      {description}
+    </p>
+  </div>
 </li>
