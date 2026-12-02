@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
-import { getPostUrl } from "@/utils/getPostUrl";
+import { getPostPath } from "@/utils/getPostPath";
 import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
 
@@ -12,7 +12,7 @@ type Props = {
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 
 const { title, description, ogImage, tags, ...props } = data;
-const postUrl = getPostUrl(id, filePath, Astro.currentLocale);
+const postUrl = getPostPath(id, filePath, Astro.currentLocale);
 ---
 
 <li class="my-8 overflow-hidden rounded-xl border border-border bg-muted/20 shadow-sm transition hover:shadow-md">
