@@ -4,7 +4,7 @@ title: >-
   aliança entre a China e a Coreia do Norte
 author: Redação The Facts
 pubDatetime: 2026-12-02T21:58:00Z
-featured: true
+featured: false
 draft: false
 tags:
   - Atualidade
