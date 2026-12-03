@@ -31,7 +31,7 @@ const t = useTranslations(locale);
 
 const posts = await getCollection("posts");
 const filteredPosts = posts.filter(postFilter);
-const monthFormatter = new Intl.DateTimeFormat(locale, { month: "long" });
+const monthFormatter = new Intl.DateTimeFormat("pt-PT", { month: "long" });
 
 // Group by the calendar day the post's byline shows (see Datetime.astro),
 // not by the build machine's local zone.
@@ -39,14 +39,17 @@ const publishDate = (post: CollectionEntry<"posts">) =>
   dayjs(post.data.pubDatetime).tz(
     resolveTimezone(post.data.timezone ?? config.site.timezone)
   );
+
+const pageTitle = "Arquivo";
+const pageDesc = "Histórico cronológico de todas as notícias publicadas no The Facts.";
 ---
 
-<Layout title={`${t.pages.archivesTitle} | ${config.site.title}`}>
+<Layout title={`${pageTitle} | ${config.site.title}`}>
   <Header />
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.archivesTitle} pageDesc={t.pages.archivesDesc}>
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
     {
       Object.entries(
         getPostsByGroupCondition(filteredPosts, post =>
@@ -89,7 +92,7 @@ const publishDate = (post: CollectionEntry<"posts">) =>
                           )
                       )
                       .map(data => (
-                        <Card {...data} />
+                        <Card hideDescription {...data} />
                       ))}
                   </ul>
                 </div>
