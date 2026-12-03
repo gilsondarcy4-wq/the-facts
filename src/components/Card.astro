@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
@@ -17,14 +18,47 @@ const {
   filePath,
 } = Astro.props;
 
-const { title, description, ...props } = data;
+const { title, description, ogImage, tags, ...props } = data;
+const postUrl = getPostUrl(id, filePath, Astro.currentLocale);
 ---
 
 <li class="my-6">
+  {
+    ogImage && (
+      <a
+        href={postUrl}
+        class="mb-3 block overflow-hidden rounded-lg"
+      >
+        {typeof ogImage === "string" ? (
+          <img
+            src={ogImage}
+            alt={title}
+            class="h-52 w-full object-cover transition duration-300 hover:scale-105 sm:h-64"
+            loading="lazy"
+          />
+        ) : (
+          <Image
+            src={ogImage}
+            alt={title}
+            class="h-52 w-full object-cover transition duration-300 hover:scale-105 sm:h-64"
+          />
+        )}
+      </a>
+    )
+  }
+
+  {
+    tags && tags.length > 0 && (
+      <span class="bg-accent/15 text-accent mb-1.5 inline-block rounded px-2 py-0.5 text-xs font-bold tracking-wider uppercase">
+        {tags[0]}
+      </span>
+    )
+  }
+
   <a
-    href={getPostUrl(id, filePath, Astro.currentLocale)}
+    href={postUrl}
     class:list={[
-      "text-accent inline-block text-lg font-medium",
+      "text-accent block text-lg font-medium",
       "decoration-dashed underline-offset-4 hover:underline",
       "focus-visible:no-underline focus-visible:underline-offset-0",
     ]}
@@ -33,6 +67,7 @@ const { title, description, ...props } = data;
       {title}
     </Heading>
   </a>
+
   <Datetime {...props} />
   {!hideDescription && <p>{description}</p>}
 </li>
