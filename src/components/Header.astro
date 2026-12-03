@@ -89,14 +89,30 @@ const todayDate = new Date().toLocaleDateString("pt-PT", {
       >
         <div class="flex items-center gap-2.5">
           <svg
-            class="text-accent size-8 sm:size-9"
+            class="t-mark-badge text-accent size-9 transition-transform duration-300 group-hover:scale-105 sm:size-10"
             viewBox="0 0 36 36"
             fill="none"
-            xmlns="http://w3.org"
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <rect width="36" height="36" rx="8" fill="currentColor" fill-opacity="0.15" />
-            <path d="M9 11H27V14.5H19.8V26H16.2V14.5H9V11Z" fill="currentColor" />
-            <circle cx="25.5" cy="23.5" r="2.5" fill="currentColor" />
+            <rect
+              width="36"
+              height="36"
+              rx="8"
+              fill="currentColor"
+              fill-opacity="0.15"
+            />
+            <path
+              class="t-letter"
+              d="M9 11H27V14.5H19.8V26H16.2V14.5H9V11Z"
+              fill="currentColor"
+            />
+            <circle
+              class="t-dot"
+              cx="25.5"
+              cy="23.5"
+              r="2.5"
+              fill="currentColor"
+            />
           </svg>
           <span class="font-serif text-3xl font-black tracking-tight uppercase sm:text-5xl">
             THE <span class="text-accent">FACTS</span>
@@ -179,6 +195,65 @@ const todayDate = new Date().toLocaleDateString("pt-PT", {
     </nav>
   </div>
 </header>
+
+<style>
+  .t-letter {
+    transform-origin: center;
+    animation: tPulse 3.6s ease-in-out infinite;
+  }
+
+  .t-dot {
+    transform-origin: 25.5px 23.5px;
+    animation: dotBeat 1.8s ease-in-out infinite;
+  }
+
+  .group:hover .t-letter {
+    animation: tKick 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes tPulse {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(-1.2px) scale(1.03);
+      opacity: 0.92;
+    }
+  }
+
+  @keyframes dotBeat {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.35);
+      opacity: 0.65;
+    }
+  }
+
+  @keyframes tKick {
+    0% {
+      transform: translateY(0) scale(1);
+    }
+    40% {
+      transform: translateY(-2.5px) scale(1.08);
+    }
+    100% {
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .t-letter,
+    .t-dot {
+      animation: none;
+    }
+  }
+</style>
 
 <script>
   function toggleNav() {
