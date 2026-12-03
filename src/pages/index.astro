@@ -27,6 +27,11 @@ const recentPosts = sortedPosts
   .filter(post => post.id !== leadPost?.id && !post.data.featured)
   .slice(0, postsConfig.perIndex);
 
+const heroImageSrc =
+  typeof leadPost?.data.ogImage === "string"
+    ? leadPost.data.ogImage
+    : leadPost?.data.ogImage?.src;
+
 const homePath = getRelativeLocaleUrl(locale, "");
 ---
 
@@ -36,19 +41,35 @@ const homePath = getRelativeLocaleUrl(locale, "");
     id="main-content"
     data-layout="index"
     data-home-path={homePath}
-    class="app-layout index-compact my-1"
+    class="app-layout my-1"
   >
-    <!-- Faixa Editorial Compacta -->
+    <!-- Faixa Editorial com Fotografia e Ambiente de Redação -->
     <section
       id="hero"
-      class="border-border bg-muted/20 mt-4 rounded-lg border px-4 py-3"
+      class="border-accent/50 relative mt-5 overflow-hidden rounded-2xl border-l-4 bg-[#0f172a] text-white shadow-lg"
     >
-      <p class="text-accent text-xs font-bold tracking-wider uppercase">
-        Os Factos Primeiro
-      </p>
-      <p class="mt-0.5 text-xs leading-relaxed opacity-85 sm:text-sm">
-        Informação rigorosa, atualidade e análise independente pela redação do The Facts.
-      </p>
+      {
+        heroImageSrc && (
+          <img
+            src={heroImageSrc}
+            alt=""
+            aria-hidden="true"
+            class="hero-photo-drift pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
+            loading="eager"
+          />
+        )
+      }
+      <div
+        class="relative z-10 bg-gradient-to-r from-[#0b1220]/95 via-[#0f172a]/85 to-[#0f172a]/70 px-5 py-5 sm:px-7 sm:py-6"
+      >
+        <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] text-amber-400 uppercase">
+          <span class="inline-block size-2 rounded-full bg-amber-400" />
+          <span>Os Factos Primeiro</span>
+        </div>
+        <p class="mt-1.5 max-w-2xl font-serif text-base leading-snug font-semibold text-white/95 sm:text-xl">
+          Informação rigorosa, atualidade e análise independente pela redação do The Facts.
+        </p>
+      </div>
     </section>
 
     <!-- Manchete Principal -->
@@ -124,8 +145,23 @@ const homePath = getRelativeLocaleUrl(locale, "");
 </Layout>
 
 <style>
-  :global(.index-compact li > p) {
-    display: none;
+  .hero-photo-drift {
+    animation: slowPan 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes slowPan {
+    0% {
+      transform: scale(1.03) translateX(0);
+    }
+    100% {
+      transform: scale(1.1) translateX(-1.5%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-photo-drift {
+      animation: none;
+    }
   }
 </style>
 
