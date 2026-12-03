@@ -21,16 +21,19 @@ const { page } = Astro.props;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
+
+const pageTitle = "Últimas Notícias";
+const pageDesc = "Todas as notícias e artigos publicados pela redação do The Facts.";
 ---
 
-<Layout title={`${t.pages.postsTitle} | ${config.site.title}`}>
+<Layout title={`${pageTitle} | ${config.site.title}`}>
   <Header />
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc}>
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
     <ul>
-      {page.data.map(data => <Card {...data} />)}
+      {page.data.map(data => <Card hideDescription {...data} />)}
     </ul>
   </Main>
 
