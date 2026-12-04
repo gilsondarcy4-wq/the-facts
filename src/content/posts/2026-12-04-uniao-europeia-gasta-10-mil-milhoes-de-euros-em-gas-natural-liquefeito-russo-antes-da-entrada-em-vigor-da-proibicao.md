@@ -8,6 +8,7 @@ featured: false
 draft: false
 tags:
   - Atualidade
+ogImage: ../../assets/images/IMG_2199.jpeg
 description: >-
   Os Estados-Membros da União Europeia desembolsaram cerca de 10 mil milhões de
   euros em compras de gás natural liquefeito (GNL) de origem russa no período
