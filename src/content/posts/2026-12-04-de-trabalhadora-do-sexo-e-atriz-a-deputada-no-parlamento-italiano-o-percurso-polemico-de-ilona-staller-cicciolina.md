@@ -7,7 +7,7 @@ pubDatetime: 2026-12-04T16:04:00Z
 featured: true
 draft: false
 tags:
-  - Atualidade
+  - Cinema
 ogImage: ../../assets/images/IMG_2223.jpeg
 description: >-
   Em 1987, a eleição de Ilona Staller — amplamente conhecida pelo nome artístico
