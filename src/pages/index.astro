@@ -8,7 +8,6 @@ import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
 import config from "@/config";
 
@@ -57,6 +56,11 @@ const editorialSections = Array.from(tagMap.entries())
   .slice(0, 4);
 
 const homePath = getRelativeLocaleUrl(locale, "");
+
+const getPostUrl = (post: (typeof sortedPosts)[number]) => {
+  const rawSlug = post.id.replace(/\.mdx?$/, "");
+  return getRelativeLocaleUrl(locale, `posts/${rawSlug}`);
+};
 ---
 
 <Layout>
@@ -106,7 +110,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
             <div class="carousel-track relative min-h-[240px] sm:min-h-[300px]">
               {
                 carouselPosts.map((post, index) => {
-                  const postUrl = getPath(post.id, post.filePath);
+                  const postUrl = getPostUrl(post);
                   const imgSrc =
                     typeof post.data.ogImage === "string"
                       ? post.data.ogImage
