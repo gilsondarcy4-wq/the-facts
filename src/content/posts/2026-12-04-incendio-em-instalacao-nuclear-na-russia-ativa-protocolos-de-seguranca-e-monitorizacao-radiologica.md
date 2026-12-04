@@ -4,7 +4,7 @@ title: >-
   monitorização radiológica
 author: Redação The Facts
 pubDatetime: 2026-12-04T15:42:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Mundo
