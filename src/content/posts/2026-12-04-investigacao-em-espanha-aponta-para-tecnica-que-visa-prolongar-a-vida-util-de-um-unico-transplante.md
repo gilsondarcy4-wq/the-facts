@@ -8,6 +8,7 @@ featured: false
 draft: false
 tags:
   - Atualidade
+  - "Medicina "
 ogImage: ../../assets/images/IMG_2201.jpeg
 description: >-
   Equipas de investigação e centros médicos em Espanha têm trabalhado em
