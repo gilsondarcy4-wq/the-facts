@@ -8,6 +8,7 @@ import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { slugifyStr } from "@/utils/slugify";
 import config from "@/config";
 
 const { posts: postsConfig } = config;
@@ -26,6 +27,29 @@ const secondaryFeatured = sortedPosts.filter(
 const recentPosts = sortedPosts
   .filter(post => post.id !== leadPost?.id && !post.data.featured)
   .slice(0, postsConfig.perIndex);
+
+// Agrupa notícias por secção (tags) de forma dinâmica
+const tagMap = new Map<string, typeof sortedPosts>();
+for (const post of sortedPosts) {
+  const tags = post.data.tags ?? [];
+  for (const rawTag of tags) {
+    const cleanTag = rawTag.trim();
+    if (!cleanTag) continue;
+    const current = tagMap.get(cleanTag) ?? [];
+    if (!current.some(item => item.id === post.id)) {
+      current.push(post);
+      tagMap.set(cleanTag, current);
+    }
+  }
+}
+
+const editorialSections = Array.from(tagMap.entries())
+  .map(([tag, items]) => ({
+    tag,
+    slug: slugifyStr(tag),
+    items: items.slice(0, 3),
+  }))
+  .slice(0, 4);
 
 const homePath = getRelativeLocaleUrl(locale, "");
 ---
@@ -91,7 +115,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
         <section
           id="recent-posts"
           class:list={[
-            "pt-6 pb-4",
+            "pt-6 pb-6",
             { "border-border border-t": Boolean(leadPost) },
           ]}
         >
@@ -106,6 +130,42 @@ const homePath = getRelativeLocaleUrl(locale, "");
               <Card hideDescription variant="h3" {...data} />
             ))}
           </ul>
+        </section>
+      )
+    }
+
+    <!-- Secções Editoriais por Etiqueta -->
+    {
+      editorialSections.length > 0 && (
+        <section
+          id="editorial-sections"
+          class="border-border space-y-8 border-t pt-6 pb-4"
+        >
+          {
+            editorialSections.map(section => (
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="bg-accent h-5 w-1.5 rounded-full" />
+                    <h2 class="text-lg font-extrabold tracking-wider uppercase sm:text-xl">
+                      {section.tag}
+                    </h2>
+                  </div>
+                  <a
+                    href={getRelativeLocaleUrl(locale, `tags/${section.slug}`)}
+                    class="text-accent text-xs font-bold tracking-wider uppercase hover:underline"
+                  >
+                    Ver secção →
+                  </a>
+                </div>
+                <ul>
+                  {section.items.map(data => (
+                    <Card hideDescription variant="h3" {...data} />
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
         </section>
       )
     }
@@ -125,7 +185,8 @@ const homePath = getRelativeLocaleUrl(locale, "");
 
 <style>
   :global(#featured p),
-  :global(#recent-posts p) {
+  :global(#recent-posts p),
+  :global(#editorial-sections p) {
     display: none !important;
   }
 </style>
