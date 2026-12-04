@@ -4,7 +4,7 @@ title: >-
   refugiados ao abrigo do pacto europeu
 author: Redação The Facts
 pubDatetime: 2026-12-04T00:36:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Atualidade
