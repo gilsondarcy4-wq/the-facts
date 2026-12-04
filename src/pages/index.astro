@@ -84,7 +84,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       </p>
     </section>
 
-    <!-- Manchete em Destaque: Carrossel Automático (apenas featured, máx. 10) -->
+    <!-- Manchete em Destaque: Carrossel Horizontal Limpo (apenas featured, máx. 10) -->
     {
       carouselPosts.length > 0 && (
         <section id="featured" class="pt-7 pb-6">
@@ -102,12 +102,15 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
 
           <div
             id="headline-carousel"
-            class="border-accent/40 bg-muted/15 relative overflow-hidden rounded-xl border"
+            class="border-accent/40 bg-muted/15 overflow-hidden rounded-xl border"
             data-interval="5500"
             aria-roledescription="carousel"
             aria-label="Notícias em destaque"
           >
-            <div class="carousel-track relative min-h-[240px] sm:min-h-[300px]">
+            <div
+              id="carousel-track"
+              class="flex transition-transform duration-500 ease-out will-change-transform"
+            >
               {
                 carouselPosts.map((post, index) => {
                   const postUrl = getPostUrl(post);
@@ -122,10 +125,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
 
                   return (
                     <article
-                      class:list={[
-                        "carousel-slide inset-0 flex flex-col justify-between p-5 transition-none sm:p-7",
-                        index === 0 ? "is-active relative" : "pointer-events-none absolute opacity-0",
-                      ]}
+                      class="carousel-slide flex w-full shrink-0 flex-col justify-between p-5 sm:p-7"
                       data-slide-index={index}
                       aria-hidden={index === 0 ? "false" : "true"}
                     >
@@ -136,7 +136,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
                               <img
                                 src={imgSrc}
                                 alt={post.data.title}
-                                class="h-40 w-full object-cover transition-transform duration-500 hover:scale-[1.02] sm:h-52"
+                                class="h-44 w-full object-cover transition-transform duration-500 hover:scale-[1.02] sm:h-56"
                                 loading={index === 0 ? "eager" : "lazy"}
                               />
                             </a>
@@ -305,45 +305,9 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     display: none !important;
   }
 
-  .carousel-slide {
-    width: 100%;
-    will-change: transform, opacity;
-  }
-
-  .carousel-slide.enter-from-right {
-    animation: slideInRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .carousel-slide.exit-to-left {
-    animation: slideOutLeft 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-
-  @keyframes slideInRight {
-    from {
-      opacity: 0;
-      transform: translateX(48px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes slideOutLeft {
-    from {
-      opacity: 1;
-      transform: translateX(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateX(-48px);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .carousel-slide.enter-from-right,
-    .carousel-slide.exit-to-left {
-      animation: none;
+    #carousel-track {
+      transition: none !important;
     }
   }
 </style>
@@ -351,10 +315,11 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
 <script>
   function initHeadlineCarousel() {
     const carousel = document.querySelector<HTMLElement>("#headline-carousel");
-    if (!carousel) return;
+    const track = document.querySelector<HTMLElement>("#carousel-track");
+    if (!carousel || !track || carousel.dataset.initialized === "true") return;
 
     const slides = Array.from(
-      carousel.querySelectorAll<HTMLElement>(".carousel-slide")
+      track.querySelectorAll<HTMLElement>(".carousel-slide")
     );
     const dots = Array.from(
       carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")
@@ -363,56 +328,30 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     const nextBtn = carousel.querySelector<HTMLButtonElement>("#carousel-next");
 
     if (slides.length <= 1) return;
+    carousel.dataset.initialized = "true";
 
     const intervalMs = Number(carousel.dataset.interval) || 5500;
     let currentIndex = 0;
-    let isAnimating = false;
     let paused = false;
     let timerId: number | undefined;
 
-    const syncIndicators = (activeIdx: number) => {
+    const goToSlide = (targetIndex: number) => {
+      currentIndex =
+        ((targetIndex % slides.length) + slides.length) % slides.length;
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+      slides.forEach((slide, idx) => {
+        slide.setAttribute("aria-hidden", idx === currentIndex ? "false" : "true");
+      });
+
       dots.forEach((dot, idx) => {
-        const isCurrent = idx === activeIdx;
+        const isCurrent = idx === currentIndex;
         dot.setAttribute("aria-selected", isCurrent ? "true" : "false");
         dot.classList.toggle("bg-accent", isCurrent);
         dot.classList.toggle("w-6", isCurrent);
         dot.classList.toggle("bg-foreground/25", !isCurrent);
         dot.classList.toggle("w-2", !isCurrent);
       });
-    };
-
-    const goToSlide = (targetIndex: number) => {
-      const normalizedIndex =
-        ((targetIndex % slides.length) + slides.length) % slides.length;
-      if (normalizedIndex === currentIndex || isAnimating) return;
-
-      isAnimating = true;
-      const outgoing = slides[currentIndex];
-      const incoming = slides[normalizedIndex];
-
-      outgoing.classList.remove("enter-from-right", "exit-to-left");
-      incoming.classList.remove("enter-from-right", "exit-to-left");
-
-      // Prepara a entrada pela direita
-      incoming.classList.remove("pointer-events-none", "opacity-0");
-      incoming.classList.add("relative", "enter-from-right");
-      incoming.setAttribute("aria-hidden", "false");
-
-      // Faz a atual sair para a esquerda
-      outgoing.classList.remove("relative");
-      outgoing.classList.add("pointer-events-none", "exit-to-left");
-      outgoing.setAttribute("aria-hidden", "true");
-
-      currentIndex = normalizedIndex;
-      syncIndicators(currentIndex);
-
-      window.setTimeout(() => {
-        outgoing.classList.add("opacity-0");
-        outgoing.classList.remove("is-active", "exit-to-left");
-        incoming.classList.add("is-active");
-        incoming.classList.remove("enter-from-right");
-        isAnimating = false;
-      }, 520);
     };
 
     const startTimer = () => {
@@ -457,9 +396,13 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     carousel.addEventListener("mouseleave", () => {
       paused = false;
     });
-    carousel.addEventListener("touchstart", () => {
-      paused = true;
-    }, { passive: true });
+    carousel.addEventListener(
+      "touchstart",
+      () => {
+        paused = true;
+      },
+      { passive: true }
+    );
     carousel.addEventListener("touchend", () => {
       window.setTimeout(() => {
         paused = false;
@@ -479,7 +422,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     initHeadlineCarousel();
   });
 
-  // Garante arranque mesmo se astro:page-load já tiver ocorrido
   if (document.readyState === "complete" || document.readyState === "interactive") {
     initHeadlineCarousel();
   }
