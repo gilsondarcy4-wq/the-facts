@@ -4,7 +4,7 @@ title: >-
   negócio
 author: Redação The Facts
 pubDatetime: 2026-12-04T01:18:00Z
-featured: true
+featured: false
 draft: false
 tags:
   - Atualidade
