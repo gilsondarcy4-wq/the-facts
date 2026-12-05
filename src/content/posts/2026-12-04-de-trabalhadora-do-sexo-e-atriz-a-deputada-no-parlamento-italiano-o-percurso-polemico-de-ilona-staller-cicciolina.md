@@ -24,7 +24,7 @@ Candidata pelas listas do Partido Radical Italiano — formação histórica lid
 
 ## **O choque institucional e os debates no Parlamento de Roma**
 
-## A chegada ao Palazzo Montecitorio de uma figura associada ao trabalho sexual e ao entretenimento erótico provocou fortes reações políticas dentro e fora de Itália, conforme registado nos arquivos históricos da imprensa internacional, incluindo o [The New York Times](https://www.nytimes.com/) e o [Corriere della Sera](https://www.corriere.it/):
+A chegada ao Palazzo Montecitorio de uma figura associada ao trabalho sexual e ao entretenimento erótico provocou fortes reações políticas dentro e fora de Itália, conforme registado nos arquivos históricos da imprensa internacional, incluindo o [The New York Times](https://www.nytimes.com/) e o [Corriere della Sera](https://www.corriere.it/):
 
 • Debate sobre decoro parlamentar e legitimidade: Setores conservadores e democratas-cristãos contestaram o impacto simbólico da sua presença nas instituições do Estado, enquanto os defensores da candidatura sublinharam que o sufrágio universal e as regras constitucionais da [República Italiana (Senato della Repubblica — Costituzione)](https://www.senato.it/) asseguram o direito de elegibilidade a qualquer cidadão sem impedimentos legais.
 
