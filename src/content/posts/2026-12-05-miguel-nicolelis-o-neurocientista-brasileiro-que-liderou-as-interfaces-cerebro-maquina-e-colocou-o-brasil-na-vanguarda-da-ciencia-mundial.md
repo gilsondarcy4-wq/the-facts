@@ -8,7 +8,7 @@ featured: true
 draft: false
 tags:
   - "Ciência "
-ogImage: ../../assets/images/IMG_2276.png
+ogImage: ../../assets/images/IMG_2279.jpeg
 description: >-
   Pioneiro mundial no desenvolvimento das interfaces cérebro-máquina e da
   neuroengenharia, o médico e investigador brasileiro Miguel Nicolelis
