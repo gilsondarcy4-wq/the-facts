@@ -7,7 +7,7 @@ pubDatetime: 2026-12-05T20:24:00Z
 featured: true
 draft: false
 tags:
-  - Atualidade
+  - Cultura
 ogImage: ../../assets/images/IMG_2246.png
 description: >-
   As autoridades francesas formalizaram a restituição de restos mortais de
