@@ -7,7 +7,7 @@ pubDatetime: 2026-12-06T00:11:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - Desporto
 ogImage: ../../assets/images/IMG_2283.jpeg
 description: >-
   Stephen Curry construiu um legado singular na NBA graças à capacidade de
