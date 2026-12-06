@@ -1,6 +1,28 @@
 media:
-  input: src/assets/images
-  output: ../../assets/images
+  - name: imagens
+    label: Imagens (Capa e Artigos)
+    input: src/assets/images
+    output: ../../assets/images
+    extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+      - gif
+      - avif
+  - name: midia_publica
+    label: Multimédia Pública (Vídeos e Imagens)
+    input: public/media
+    output: /media
+    extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+      - gif
+      - mp4
+      - webm
+
 content:
   - name: noticias
     label: Notícias
@@ -42,6 +64,8 @@ content:
       - name: ogImage
         label: Imagem de Capa
         type: image
+        options:
+          media: imagens
       - name: description
         label: Resumo da Notícia
         type: text
