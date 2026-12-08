@@ -7,7 +7,7 @@ pubDatetime: 2026-12-08T01:16:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - Desporto
 ogImage: ../../assets/images/IMG_2334.jpeg
 description: >-
   A antiga estrela dos Chicago Bulls efetuou uma doação de aproximadamente 18
