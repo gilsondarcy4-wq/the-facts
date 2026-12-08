@@ -20,6 +20,8 @@ A [Imprensa Nacional de Cabo Verde (INCV)](https://incv.cv/), entidade pública 
 
 Enquanto órgão estratégico da administração pública de Cabo Verde, a INCV desempenha um papel central na segurança jurídica e na transparência administrativa do arquipélago, tendo a seu cargo a publicação do Boletim Oficial da República de Cabo Verde, instrumento indispensável para a entrada em vigor de leis, decretos-leis, resoluções governamentais e atos judiciais ou societários, sob tutela governamental articulada com o [Governo de Cabo Verde](https://www.governo.cv/).
 
+[Assista:](https://youtu.be/KY5tzGXP67I) 
+
 ## **Os desafios da nova administração: transformação digital e serviço público**
 
 A entrada da nova equipa diretiva liderada por Albino Silva Moreira ocorre num momento de evolução estrutural dos serviços gráficos e editoriais públicos nos países de língua portuguesa, conforme acompanhado pelo [Fórum das Imprensas Oficiais de Língua Portuguesa (FIOLP)](https://www.incm.pt/) e pelos organismos públicos cabo-verdianos:
