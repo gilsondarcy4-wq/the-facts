@@ -67,6 +67,8 @@ const {
   description,
   author,
   ogImage: initOgImage,
+  videos,
+  gallery,
   canonicalURL,
   pubDatetime,
   modDatetime,
@@ -75,6 +77,9 @@ const {
   hideEditPost,
   hideToc,
 } = post.data;
+
+const validVideos = (videos ?? []).filter(item => Boolean(item?.src));
+const validGallery = (gallery ?? []).filter(item => Boolean(item?.src));
 
 const { Content, headings } = await render(post);
 const tocHeadings = config.features.toc && !hideToc ? headings : [];
@@ -188,6 +193,53 @@ const ogImage = ogImageUrl
       >
         <Content />
       </article>
+
+      {
+        validVideos.length > 0 && (
+          <section aria-label="Vídeos da notícia" class="mt-8 space-y-6">
+            {validVideos.map((video, idx) => (
+              <figure class="overflow-hidden rounded-xl border border-border bg-muted/20 shadow-sm">
+                <video
+                  controls
+                  playsinline
+                  preload="metadata"
+                  class="max-h-[540px] w-full bg-black object-contain"
+                >
+                  <source src={video.src} />
+                  O teu navegador não suporta a reprodução de vídeo.
+                </video>
+                {video.caption && (
+                  <figcaption class="px-4 py-2.5 text-sm opacity-85">
+                    {video.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </section>
+        )
+      }
+
+      {
+        validGallery.length > 0 && (
+          <section aria-label="Galeria de fotografias" class="mt-8 grid gap-6 sm:grid-cols-2">
+            {validGallery.map(photo => (
+              <figure class="overflow-hidden rounded-xl border border-border bg-muted/20 shadow-sm">
+                <img
+                  src={photo.src}
+                  alt={photo.caption ?? title}
+                  loading="lazy"
+                  class="h-64 w-full object-cover"
+                />
+                {photo.caption && (
+                  <figcaption class="px-4 py-2.5 text-sm opacity-85">
+                    {photo.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </section>
+        )
+      }
     </div>
 
     <hr class="my-8 border-dashed" />
