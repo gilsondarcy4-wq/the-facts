@@ -1,6 +1,6 @@
 media:
   - name: imagens
-    label: Imagens (Capa e Artigos)
+    label: Imagens (Capa)
     input: src/assets/images
     output: ../../assets/images
     extensions:
@@ -11,7 +11,7 @@ media:
       - gif
       - avif
   - name: midia_publica
-    label: Multimédia Pública (Vídeos e Imagens)
+    label: Vídeos e Fotos dos Artigos
     input: public/media
     output: /media
     extensions:
@@ -21,6 +21,7 @@ media:
       - webp
       - gif
       - mp4
+      - mov
       - webm
 
 content:
@@ -66,6 +67,32 @@ content:
         type: image
         options:
           media: imagens
+      - name: videos
+        label: Vídeos da Notícia (Galeria do Telemóvel)
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Ficheiro de Vídeo (.mp4 / .mov)
+            type: file
+            options:
+              media: midia_publica
+          - name: caption
+            label: Legenda do Vídeo (opcional)
+            type: string
+      - name: gallery
+        label: Fotos Extra no Artigo (Galeria do Telemóvel)
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Fotografia
+            type: image
+            options:
+              media: midia_publica
+          - name: caption
+            label: Legenda da Foto (opcional)
+            type: string
       - name: description
         label: Resumo da Notícia
         type: text
