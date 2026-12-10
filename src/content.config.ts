@@ -5,6 +5,11 @@ import config from "@/config";
 
 export const BLOG_PATH = "src/content/posts";
 
+const mediaItemSchema = z.object({
+  src: z.string(),
+  caption: z.string().optional(),
+});
+
 const posts = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH}` }),
   schema: ({ image }) =>
@@ -17,6 +22,8 @@ const posts = defineCollection({
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default(["others"]),
       ogImage: image().or(z.string()).optional(),
+      videos: z.array(mediaItemSchema).optional(),
+      gallery: z.array(mediaItemSchema).optional(),
       description: z.string(),
       canonicalURL: z.string().optional(),
       hideEditPost: z.boolean().optional(),
