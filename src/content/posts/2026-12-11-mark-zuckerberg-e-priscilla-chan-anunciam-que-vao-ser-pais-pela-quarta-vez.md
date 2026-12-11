@@ -9,6 +9,7 @@ tags:
 ogImage: ../../assets/images/IMG_2582.jpeg
 gallery:
   - src: /media/IMG_2556.jpeg
+    caption: Mark Zuckerberg e Priscilla Chan
 description: >-
   O presidente executivo da Meta, Mark Zuckerberg, e a médica e filantropa
   Priscilla Chan anunciaram esta quinta-feira, 10 de dezembro de 2026, que estão
