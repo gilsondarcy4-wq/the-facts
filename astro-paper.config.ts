@@ -2,13 +2,13 @@ import { defineAstroPaperConfig } from "./src/types/config";
 
 export default defineAstroPaperConfig({
   site: {
-    url: "https://pages.dev",
+    url: "https://thefacts.pt/",
     title: "The Facts",
     description: "O seu jornal digital de atualidade, análise e factos.",
     author: "Redação The Facts",
-    profile: "https://pages.dev",
+    profile: "https://thefacts.pt/",
     ogImage: "default-og.jpg",
-    lang: "en",
+    lang: "pt",
     timezone: "Europe/Lisbon",
     dir: "ltr",
   },
@@ -22,18 +22,13 @@ export default defineAstroPaperConfig({
     showArchives: true,
     showBackButton: true,
     editPost: {
-      enabled: true,
+      enabled: false,
       url: "https://github.com/satnaing/astro-paper/edit/main/",
     },
     search: "pagefind",
     toc: true,
   },
-  socials: [
-    { name: "github",   url: "https://github.com/satnaing/astro-paper" },
-    { name: "x",        url: "https://x.com/username" },
-    { name: "linkedin", url: "https://www.linkedin.com/in/username/" },
-    { name: "mail",     url: "mailto:yourmail@gmail.com" },
-  ],
+  socials: [],
   shareLinks: [
     { name: "whatsapp", url: "https://wa.me/?text=" },
     { name: "facebook", url: "https://www.facebook.com/sharer.php?u=" },
