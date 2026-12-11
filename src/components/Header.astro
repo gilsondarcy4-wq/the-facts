@@ -35,6 +35,7 @@ const todayDate = new Date().toLocaleDateString("pt-PT", {
   day: "numeric",
   month: "long",
   year: "numeric",
+  timeZone: "Europe/Lisbon",
 });
 ---
 
@@ -50,7 +51,7 @@ const todayDate = new Date().toLocaleDateString("pt-PT", {
   <div class="border-border border-b pt-4 pb-3">
     <!-- Barra superior com data e botões rápidos -->
     <div class="mb-3 flex items-center justify-between text-xs opacity-75">
-      <span class="capitalize">{todayDate}</span>
+      <span id="live-header-date" class="capitalize">{todayDate}</span>
       <div class="flex items-center gap-2">
         {
           features.search !== false && (
@@ -256,6 +257,19 @@ const todayDate = new Date().toLocaleDateString("pt-PT", {
 </style>
 
 <script>
+  function updateHeaderDate() {
+    const dateEl = document.querySelector<HTMLElement>("#live-header-date");
+    if (!dateEl) return;
+
+    dateEl.textContent = new Date().toLocaleDateString("pt-PT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/Lisbon",
+    });
+  }
+
   function toggleNav() {
     const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
     const menuItems = document.querySelector("#menu-items");
@@ -274,6 +288,10 @@ const todayDate = new Date().toLocaleDateString("pt-PT", {
     });
   }
 
+  updateHeaderDate();
   toggleNav();
-  document.addEventListener("astro:after-swap", toggleNav);
+  document.addEventListener("astro:after-swap", () => {
+    updateHeaderDate();
+    toggleNav();
+  });
 </script>
