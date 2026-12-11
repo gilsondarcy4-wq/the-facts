@@ -11,16 +11,42 @@ import { getSortedPosts } from "@/utils/getSortedPosts";
 import { slugifyStr } from "@/utils/slugify";
 import config from "@/config";
 
+const MAX_FEATURED_ITEMS = 16;
+const MAX_FEATURED_DAYS = 3;
+const MIN_FALLBACK_ITEMS = 4;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 const { posts: postsConfig } = config;
 const locale = Astro.currentLocale ?? config.site.lang;
 
 const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
 
-// Apenas notícias explicitamente marcadas como destaque (featured), até ao máximo de 10
-const carouselPosts = sortedPosts
-  .filter(({ data }) => Boolean(data.featured))
-  .slice(0, 10);
+// Notícias marcadas como destaque (featured)
+const allFeaturedPosts = sortedPosts.filter(({ data }) => Boolean(data.featured));
+
+// Apenas notícias em destaque com no máximo 3 dias (até 16)
+const nowMs = Date.now();
+const maxAgeMs = MAX_FEATURED_DAYS * MS_PER_DAY;
+
+const freshFeaturedPosts = allFeaturedPosts
+  .filter(({ data }) => nowMs - new Date(data.pubDatetime).getTime() <= maxAgeMs)
+  .slice(0, MAX_FEATURED_ITEMS);
+
+// Rede de segurança: se houver menos de 4 notícias recentes em destaque,
+// completa com as mais recentes em destaque (máx. 16 no total)
+const fallbackFeaturedPosts =
+  freshFeaturedPosts.length < MIN_FALLBACK_ITEMS
+    ? allFeaturedPosts
+        .filter(post => !freshFeaturedPosts.some(fresh => fresh.id === post.id))
+        .slice(0, MAX_FEATURED_ITEMS - freshFeaturedPosts.length)
+    : [];
+
+const carouselPosts = [...freshFeaturedPosts, ...fallbackFeaturedPosts].slice(
+  0,
+  MAX_FEATURED_ITEMS
+);
+const freshIds = new Set(freshFeaturedPosts.map(post => post.id));
 
 const recentPosts = sortedPosts
   .filter(post => !post.data.featured)
@@ -84,7 +110,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       </p>
     </section>
 
-    <!-- Manchete em Destaque: Carrossel Horizontal Limpo (apenas featured, máx. 10) -->
+    <!-- Manchete em Destaque: Carrossel Horizontal Limpo (máx. 16, validade 3 dias) -->
     {
       carouselPosts.length > 0 && (
         <section id="featured" class="pt-7 pb-6">
@@ -95,7 +121,10 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
                 Em Destaque
               </h2>
             </div>
-            <span class="bg-accent/15 text-accent rounded px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">
+            <span
+              id="carousel-count-badge"
+              class="bg-accent/15 text-accent rounded px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase"
+            >
               Manchetes ({carouselPosts.length})
             </span>
           </div>
@@ -104,6 +133,8 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
             id="headline-carousel"
             class="border-accent/40 bg-muted/15 overflow-hidden rounded-xl border"
             data-interval="5500"
+            data-max-days={MAX_FEATURED_DAYS}
+            data-min-fallback={MIN_FALLBACK_ITEMS}
             aria-roledescription="carousel"
             aria-label="Notícias em destaque"
           >
@@ -119,14 +150,16 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
                       ? post.data.ogImage
                       : post.data.ogImage?.src;
                   const primaryTag = post.data.tags?.[0] ?? "Destaque";
-                  const formattedDate = dateFormatter.format(
-                    new Date(post.data.pubDatetime)
-                  );
+                  const pubDate = new Date(post.data.pubDatetime);
+                  const formattedDate = dateFormatter.format(pubDate);
+                  const isFallback = !freshIds.has(post.id);
 
                   return (
                     <article
                       class="carousel-slide flex w-full shrink-0 flex-col justify-between p-5 sm:p-7"
                       data-slide-index={index}
+                      data-pub-datetime={pubDate.toISOString()}
+                      data-fallback={isFallback ? "true" : "false"}
                       aria-hidden={index === 0 ? "false" : "true"}
                     >
                       {
@@ -179,7 +212,10 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
 
             {
               carouselPosts.length > 1 && (
-                <div class="border-border/60 flex items-center justify-between gap-3 border-t px-5 py-3 sm:px-7">
+                <div
+                  id="carousel-controls"
+                  class="border-border/60 flex items-center justify-between gap-3 border-t px-5 py-3 sm:px-7"
+                >
                   <div class="flex items-center gap-1.5" role="tablist" aria-label="Selecionar manchete">
                     {
                       carouselPosts.map((post, index) => (
@@ -318,16 +354,64 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     const track = document.querySelector<HTMLElement>("#carousel-track");
     if (!carousel || !track || carousel.dataset.initialized === "true") return;
 
+    const maxDays = Number(carousel.dataset.maxDays) || 3;
+    const minFallback = Number(carousel.dataset.minFallback) || 4;
+    const maxAgeMs = maxDays * 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
+
+    const allSlides = Array.from(
+      track.querySelectorAll<HTMLElement>(".carousel-slide")
+    );
+    const allDots = Array.from(
+      carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")
+    );
+
+    const freshSlides = allSlides.filter(slide => {
+      const pubMs = Date.parse(slide.dataset.pubDatetime || "");
+      return !Number.isNaN(pubMs) && nowMs - pubMs <= maxAgeMs;
+    });
+
+    const fallbackSlides =
+      freshSlides.length < minFallback
+        ? allSlides
+            .filter(slide => !freshSlides.includes(slide))
+            .slice(0, minFallback - freshSlides.length)
+        : [];
+
+    const activeSlides = [...freshSlides, ...fallbackSlides];
+    const activeSet = new Set(activeSlides);
+
+    allSlides.forEach((slide, idx) => {
+      const keep = activeSet.has(slide);
+      slide.classList.toggle("hidden", !keep);
+      if (!keep) {
+        slide.remove();
+      }
+      if (allDots[idx] && !keep) {
+        allDots[idx].remove();
+      }
+    });
+
     const slides = Array.from(
       track.querySelectorAll<HTMLElement>(".carousel-slide")
     );
     const dots = Array.from(
       carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")
     );
+    const badge = document.querySelector<HTMLElement>("#carousel-count-badge");
+    const controls = carousel.querySelector<HTMLElement>("#carousel-controls");
     const prevBtn = carousel.querySelector<HTMLButtonElement>("#carousel-prev");
     const nextBtn = carousel.querySelector<HTMLButtonElement>("#carousel-next");
 
-    if (slides.length <= 1) return;
+    if (badge) {
+      badge.textContent = `Manchetes (${slides.length})`;
+    }
+
+    if (slides.length <= 1) {
+      controls?.classList.add("hidden");
+      return;
+    }
+
     carousel.dataset.initialized = "true";
 
     const intervalMs = Number(carousel.dataset.interval) || 5500;
@@ -380,13 +464,10 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       startTimer();
     });
 
-    dots.forEach(dot => {
+    dots.forEach((dot, idx) => {
       dot.addEventListener("click", () => {
-        const idx = Number(dot.dataset.goTo);
-        if (!Number.isNaN(idx)) {
-          goToSlide(idx);
-          startTimer();
-        }
+        goToSlide(idx);
+        startTimer();
       });
     });
 
