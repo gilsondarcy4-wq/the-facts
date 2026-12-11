@@ -8,6 +8,7 @@ featured: false
 draft: false
 tags:
   - "Política "
+ogImage: ../../assets/images/IMG_2523.jpeg
 gallery:
   - src: /media/IMG_2522.jpeg
     caption: © Igor IVANKO / AFP via Getty Images
