@@ -1,151 +1,39 @@
-    <!-- Manchete em Destaque: Carrossel Horizontal Compacto (máx. 16, validade 3 dias) -->
-    {
-      carouselPosts.length > 0 && (
-        <section id="featured" class="pt-4 pb-4">
-          <div class="mb-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="bg-accent h-4 w-1.5 rounded-full" />
-              <h2 class="text-base font-extrabold tracking-wider uppercase sm:text-lg">
-                Em Destaque
-              </h2>
-            </div>
-            <span
-              id="carousel-count-badge"
-              class="bg-accent/15 text-accent rounded px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase"
-            >
-              Manchetes ({carouselPosts.length})
-            </span>
-          </div>
+    import { defineAstroPaperConfig } from "./src/types/config";
 
-          <div
-            id="headline-carousel"
-            class="border-accent/40 bg-muted/15 overflow-hidden rounded-xl border"
-            data-interval="5500"
-            data-max-days={MAX_FEATURED_DAYS}
-            data-min-fallback={MIN_FALLBACK_ITEMS}
-            aria-roledescription="carousel"
-            aria-label="Notícias em destaque"
-          >
-            <div
-              id="carousel-track"
-              class="flex items-center transition-transform duration-500 ease-out will-change-transform"
-            >
-              {
-                carouselPosts.map((post, index) => {
-                  const postUrl = getPostUrl(post);
-                  const imgSrc =
-                    typeof post.data.ogImage === "string"
-                      ? post.data.ogImage
-                      : post.data.ogImage?.src;
-                  const primaryTag = post.data.tags?.[0] ?? "Destaque";
-                  const pubDate = new Date(post.data.pubDatetime);
-                  const formattedDate = dateFormatter.format(pubDate);
-                  const isFallback = !freshIds.has(post.id);
-
-                  return (
-                    <article
-                      class="carousel-slide flex w-full shrink-0 flex-row items-center gap-3.5 p-3.5 sm:gap-5 sm:p-4"
-                      data-slide-index={index}
-                      data-pub-datetime={pubDate.toISOString()}
-                      data-fallback={isFallback ? "true" : "false"}
-                      aria-hidden={index === 0 ? "false" : "true"}
-                    >
-                      {
-                        imgSrc && (
-                          <a
-                            href={postUrl}
-                            class="block shrink-0 overflow-hidden rounded-lg"
-                          >
-                            <img
-                              src={imgSrc}
-                              alt={post.data.title}
-                              class="h-24 w-28 object-cover transition-transform duration-500 hover:scale-[1.03] sm:h-28 sm:w-44"
-                              loading={index === 0 ? "eager" : "lazy"}
-                            />
-                          </a>
-                        )
-                      }
-
-                      <div class="min-w-0 flex-1 space-y-1">
-                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                          <span class="bg-accent/15 text-accent rounded px-1.5 py-0.5 font-bold tracking-wider uppercase">
-                            {primaryTag}
-                          </span>
-                          <span class="opacity-70">{formattedDate}</span>
-                        </div>
-
-                        <h3 class="line-clamp-2 font-serif text-base leading-snug font-bold sm:text-lg">
-                          <a
-                            href={postUrl}
-                            class="hover:text-accent transition-colors"
-                          >
-                            {post.data.title}
-                          </a>
-                        </h3>
-
-                        <div class="pt-0.5">
-                          <a
-                            href={postUrl}
-                            class="text-accent inline-flex items-center gap-1 text-[11px] font-bold tracking-wider uppercase hover:underline"
-                          >
-                            <span>Ler notícia completa</span>
-                            <span aria-hidden="true">→</span>
-                          </a>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })
-              }
-            </div>
-
-            {
-              carouselPosts.length > 1 && (
-                <div
-                  id="carousel-controls"
-                  class="border-border/60 flex items-center justify-between gap-3 border-t px-3.5 py-2 sm:px-4"
-                >
-                  <div class="flex items-center gap-1.5" role="tablist" aria-label="Selecionar manchete">
-                    {
-                      carouselPosts.map((post, index) => (
-                        <button
-                          type="button"
-                          class:list={[
-                            "carousel-dot h-1.5 rounded-full transition-all",
-                            index === 0
-                              ? "bg-accent w-5"
-                              : "bg-foreground/25 hover:bg-foreground/50 w-1.5",
-                          ]}
-                          data-go-to={index}
-                          aria-label={`Ir para manchete ${index + 1}: ${post.data.title}`}
-                          aria-selected={index === 0 ? "true" : "false"}
-                        />
-                      ))
-                    }
-                  </div>
-
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      id="carousel-prev"
-                      class="border-border hover:border-accent rounded border px-2 py-0.5 text-xs font-bold uppercase transition"
-                      aria-label="Manchete anterior"
-                    >
-                      ←
-                    </button>
-                    <button
-                      type="button"
-                      id="carousel-next"
-                      class="border-border hover:border-accent rounded border px-2 py-0.5 text-xs font-bold uppercase transition"
-                      aria-label="Próxima manchete"
-                    >
-                      →
-                    </button>
-                  </div>
-                </div>
-              )
-            }
-          </div>
-        </section>
-      )
-    }
+export default defineAstroPaperConfig({
+  site: {
+    url: "https://thefacts.pt/",
+    title: "The Facts",
+    description: "O seu jornal digital de atualidade, análise e factos.",
+    author: "Redação The Facts",
+    profile: "https://thefacts.pt/",
+    ogImage: "default-og.jpg",
+    lang: "pt",
+    timezone: "Europe/Lisbon",
+    dir: "ltr",
+  },
+  posts: {
+    perPage: 4,
+    perIndex: 4,
+  },
+  features: {
+    lightAndDarkMode: true,
+    dynamicOgImage: true,
+    showArchives: true,
+    showBackButton: true,
+    editPost: {
+      enabled: false,
+    },
+    search: "pagefind",
+    toc: true,
+  },
+  socials: [],
+  shareLinks: [
+    { name: "whatsapp", url: "https://wa.me/?text=" },
+    { name: "facebook", url: "https://www.facebook.com/sharer.php?u=" },
+    { name: "x",        url: "https://x.com/intent/post?url=" },
+    { name: "telegram", url: "https://t.me/share/url?url=" },
+    { name: "pinterest", url: "https://pinterest.com/pin/create/button/?url=" },
+    { name: "mail",     url: "mailto:?subject=See%20this%20post&body=" },
+  ],
+});
