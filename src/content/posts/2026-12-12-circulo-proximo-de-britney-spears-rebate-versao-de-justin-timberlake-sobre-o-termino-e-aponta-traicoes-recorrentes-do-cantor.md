@@ -7,7 +7,7 @@ pubDatetime: 2026-12-12T23:24:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - "Música "
 ogImage: ../../assets/images/IMG_2711.jpeg
 gallery:
   - src: /media/IMG_2712.webp
