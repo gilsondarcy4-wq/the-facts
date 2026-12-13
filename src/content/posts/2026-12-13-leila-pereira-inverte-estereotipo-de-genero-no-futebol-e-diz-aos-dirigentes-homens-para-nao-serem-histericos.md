@@ -9,8 +9,9 @@ draft: false
 tags:
   - Desporto
 ogImage: ../../assets/images/IMG_2816.jpeg
-gallery:
-  - caption: Leila Pereira
+videos:
+  - src: /media/ScreenRecording_12-13-2026 03-14-39_1(1)(1)(1).mov
+    caption: Leila Pereira
 description: >-
   presidente do Palmeiras, Leila Pereira, transformou o combate ao rótulo de
   «histeria» — historicamente usado para desqualificar mulheres em posições de
