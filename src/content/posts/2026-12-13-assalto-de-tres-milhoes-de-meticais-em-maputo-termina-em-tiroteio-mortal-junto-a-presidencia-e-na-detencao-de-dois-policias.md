@@ -11,6 +11,7 @@ tags:
 ogImage: ../../assets/images/IMG_2869.jpeg
 gallery:
   - src: /media/IMG_2868.jpeg
+    caption: "Transporte usado pelos assaltantes "
 description: >-
   Um assalto à mão armada ocorrido na manhã de sábado, 12 de dezembro de 2026,
   na Avenida Marginal de Maputo — tendo como alvo um cidadão de nacionalidade
