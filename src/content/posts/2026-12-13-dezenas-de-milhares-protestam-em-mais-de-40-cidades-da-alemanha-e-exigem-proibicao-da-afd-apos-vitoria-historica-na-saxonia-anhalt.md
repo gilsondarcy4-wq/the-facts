@@ -7,7 +7,7 @@ pubDatetime: 2026-12-13T11:58:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - Mundo
 ogImage: ../../assets/images/IMG_2809.jpeg
 gallery:
   - src: /media/IMG_2793.jpeg
