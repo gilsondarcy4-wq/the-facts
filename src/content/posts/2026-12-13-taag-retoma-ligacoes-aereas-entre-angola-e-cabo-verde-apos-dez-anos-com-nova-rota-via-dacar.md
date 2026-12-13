@@ -8,6 +8,7 @@ featured: false
 draft: false
 tags:
   - Atualidade
+ogImage: ../../assets/images/IMG_2867.jpeg
 description: >-
   As capitais de Angola e de Cabo Verde voltaram a estar ligadas por via aérea
   este fim de semana, 12 e 13 de dezembro de 2026, após uma interrupção de uma
