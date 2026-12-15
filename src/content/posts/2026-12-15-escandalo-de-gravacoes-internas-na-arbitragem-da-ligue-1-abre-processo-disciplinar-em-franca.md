@@ -8,6 +8,7 @@ featured: true
 draft: false
 tags:
   - Desporto
+ogImage: ../../assets/images/IMG_3091.jpeg
 description: >-
   A Federação Francesa de Futebol (FFF) abriu um processo disciplinar após a
   revelação de gravações feitas sem o conhecimento de responsáveis da arbitragem
