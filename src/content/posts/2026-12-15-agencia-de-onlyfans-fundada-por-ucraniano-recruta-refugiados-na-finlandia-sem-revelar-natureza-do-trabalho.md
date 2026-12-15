@@ -4,7 +4,7 @@ title: >-
   revelar natureza do trabalho
 author: Redação The Facts
 pubDatetime: 2026-12-15T11:50:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Atualidade
