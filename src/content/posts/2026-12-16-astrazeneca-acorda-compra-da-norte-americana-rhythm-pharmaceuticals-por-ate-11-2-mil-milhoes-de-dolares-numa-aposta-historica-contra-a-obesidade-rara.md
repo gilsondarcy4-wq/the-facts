@@ -7,7 +7,7 @@ pubDatetime: 2026-12-16T12:54:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - "Negócios "
 ogImage: ../../assets/images/IMG_3298.jpeg
 gallery:
   - src: /media/IMG_3299.jpeg
