@@ -4,7 +4,7 @@ title: >-
   bilheteira «DunesDay» com Avengers: Doomsday
 author: Redação The Facts
 pubDatetime: 2026-12-15T13:57:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Cinema
