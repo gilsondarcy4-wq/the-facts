@@ -7,6 +7,14 @@
       "link": "https://www.insiderstore.com.br/",
       "previewSeconds": 10,
       "active": true
+    },
+    {
+      "title": "Insider",
+      "type": "image",
+      "src": "/media/IMG_3253.jpeg",
+      "link": "https://www.insiderstore.com.br/",
+      "previewSeconds": 10,
+      "active": true
     }
   ]
 }
