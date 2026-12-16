@@ -4,7 +4,7 @@ title: >-
   e bate recorde histórico de pré-vendas na América do Norte
 author: Redação The Facts
 pubDatetime: 2026-12-15T15:54:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Cinema
