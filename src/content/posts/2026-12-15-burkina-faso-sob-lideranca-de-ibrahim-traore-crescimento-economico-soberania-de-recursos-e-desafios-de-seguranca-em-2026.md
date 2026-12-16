@@ -9,6 +9,9 @@ draft: false
 tags:
   - "Mundo "
 ogImage: ../../assets/images/IMG_3092.jpeg
+videos:
+  - src: /media/ScreenRecording_12-16-2026 15-07-47_1(1).mov
+    caption: Reportagem
 gallery:
   - src: /media/IMG_3094.jpeg
     caption: CATEDRAL DE OUAGADOUGOU
