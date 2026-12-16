@@ -7,7 +7,7 @@ pubDatetime: 2026-12-16T22:43:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - "Política "
 ogImage: ../../assets/images/IMG_3393.jpeg
 videos:
   - src: /media/ScreenRecording_12-16-2026 22-29-03_1(1)(1).mov
