@@ -10,7 +10,7 @@ tags:
   - Cinema
 ogImage: ../../assets/images/IMG_3113.jpeg
 videos:
-  - src: /media/ScreenRecording_12-15-2026 14-46-20_1(1)(1)(1)(1)(1).mov
+  - src: /media/ScreenRecording_12-16-2026 14-15-01_1(1)(1)(1).mov
     caption: Dune - Triler
 description: >-
   terceira e última parte da trilogia Dune, realizada por Denis Villeneuve e
