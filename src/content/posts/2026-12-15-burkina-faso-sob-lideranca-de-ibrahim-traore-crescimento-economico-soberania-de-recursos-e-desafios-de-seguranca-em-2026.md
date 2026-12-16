@@ -4,7 +4,7 @@ title: >-
   de recursos e desafios de segurança em 2026
 author: Redação The Facts
 pubDatetime: 2026-12-15T12:00:00Z
-featured: true
+featured: false
 draft: false
 tags:
   - "Mundo "
