@@ -103,6 +103,7 @@ content:
 
   - name: publicidade
     label: Publicidade (Carrossel)
+    type: file
     path: src/data/adms.json
     format: json
     fields:
