@@ -10,7 +10,7 @@ import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { slugifyStr } from "@/utils/slugify";
 import config from "@/config";
-import initialAds from "@/data/adms.json";
+import initialAds from "../data/adms.json";
 
 const MAX_FEATURED_ITEMS = 16;
 const MAX_FEATURED_DAYS = 3;
@@ -323,3 +323,547 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       </LinkButton>
     </div>
   </main>
+
+  <aside class="tf-pip-player" id="tf-pip-player" aria-live="polite" hidden>
+    <div class="tf-pip-header">
+      <span class="tf-pip-label" id="tf-pip-title">Publicidade</span>
+      <div class="tf-pip-actions">
+        <a
+          class="tf-pip-link"
+          id="tf-pip-cta"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Visitar
+        </a>
+        <button
+          type="button"
+          class="tf-pip-close"
+          id="tf-pip-close"
+          aria-label="Fechar reprodução"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="tf-pip-body" id="tf-pip-body"></div>
+  </aside>
+
+  <Footer />
+</Layout>
+
+<style>
+  :global(#recent-posts p),
+  :global(#editorial-sections p) {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #carousel-track {
+      transition: none !important;
+    }
+  }
+
+  .tf-ad-frame {
+    position: relative;
+    width: 100%;
+    height: 76px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (min-width: 640px) {
+    .tf-ad-frame {
+      height: 84px;
+    }
+  }
+
+  .tf-ad-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .tf-ad-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    cursor: pointer;
+  }
+
+  .tf-ad-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .tf-ad-slide img,
+  .tf-ad-slide video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .tf-ad-badge {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    z-index: 3;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    pointer-events: none;
+  }
+
+  .tf-ad-controls {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tf-ad-btn {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .tf-ad-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .tf-ad-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+  }
+
+  .tf-ad-dot.is-active {
+    background: #ffffff;
+    transform: scale(1.2);
+  }
+
+  .tf-pip-player {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    width: min(300px, calc(100vw - 24px));
+    background: #111111;
+    color: #ffffff;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .tf-pip-player[hidden] {
+    display: none;
+  }
+
+  .tf-pip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #1b1b1b;
+    font-size: 11px;
+  }
+
+  .tf-pip-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tf-pip-link {
+    color: #93c5fd;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .tf-pip-close {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  .tf-pip-body video {
+    display: block;
+    width: 100%;
+    max-height: 210px;
+    background: #000000;
+  }
+</style>
+
+<script is:inline define:vars={{ initialAds }}>
+  (() => {
+    const slotEl = document.getElementById("tf-ad-slot");
+    const stageEl = document.getElementById("tf-ad-stage");
+    const dotsEl = document.getElementById("tf-ad-dots");
+    const prevBtn = document.getElementById("tf-ad-prev");
+    const nextBtn = document.getElementById("tf-ad-next");
+
+    const pipEl = document.getElementById("tf-pip-player");
+    const pipTitleEl = document.getElementById("tf-pip-title");
+    const pipBodyEl = document.getElementById("tf-pip-body");
+    const pipCtaEl = document.getElementById("tf-pip-cta");
+    const pipCloseEl = document.getElementById("tf-pip-close");
+
+    if (!slotEl || !stageEl || !dotsEl) return;
+
+    const rawAds = Array.isArray(initialAds)
+      ? initialAds
+      : Array.isArray(initialAds?.ads)
+        ? initialAds.ads
+        : [];
+
+    const activeAds = rawAds.filter(a => a && a.active && a.src);
+    let currentIndex = 0;
+    let slideTimer = null;
+
+    function clearTimer() {
+      if (slideTimer) {
+        clearTimeout(slideTimer);
+        slideTimer = null;
+      }
+    }
+
+    function openCornerPlayer(ad, startAtTime = 0) {
+      clearTimer();
+      if (!pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
+
+      pipTitleEl.textContent = ad.title || "Publicidade";
+      pipBodyEl.innerHTML = "";
+
+      if (ad.link) {
+        pipCtaEl.href = ad.link;
+        pipCtaEl.hidden = false;
+      } else {
+        pipCtaEl.hidden = true;
+      }
+
+      const fullVideo = document.createElement("video");
+      fullVideo.src = ad.src;
+      fullVideo.controls = true;
+      fullVideo.playsInline = true;
+      fullVideo.muted = false;
+      fullVideo.autoplay = true;
+      fullVideo.loop = false;
+
+      fullVideo.addEventListener("loadedmetadata", () => {
+        if (startAtTime > 0 && startAtTime < fullVideo.duration) {
+          fullVideo.currentTime = startAtTime;
+        }
+        fullVideo.play().catch(() => {});
+      });
+
+      fullVideo.addEventListener("ended", () => {
+        closeCornerPlayer();
+      });
+
+      pipBodyEl.appendChild(fullVideo);
+      pipEl.hidden = false;
+    }
+
+    function closeCornerPlayer() {
+      if (!pipEl || !pipBodyEl) return;
+      const vid = pipBodyEl.querySelector("video");
+      if (vid) {
+        vid.pause();
+        vid.src = "";
+      }
+      pipBodyEl.innerHTML = "";
+      pipEl.hidden = true;
+      scheduleNextSlide();
+    }
+
+    function renderCarousel() {
+      clearTimer();
+      stageEl.innerHTML = "";
+      dotsEl.innerHTML = "";
+
+      if (!activeAds.length) {
+        slotEl.style.display = "none";
+        return;
+      }
+
+      slotEl.style.display = "";
+      if (currentIndex >= activeAds.length) currentIndex = 0;
+
+      activeAds.forEach((ad, idx) => {
+        const slide = document.createElement("div");
+        slide.className = "tf-ad-slide" + (idx === currentIndex ? " is-active" : "");
+
+        if (ad.type === "video") {
+          const video = document.createElement("video");
+          video.src = ad.src;
+          video.muted = true;
+          video.defaultMuted = true;
+          video.playsInline = true;
+          video.autoplay = idx === currentIndex;
+          video.loop = false;
+          video.preload = "metadata";
+          slide.appendChild(video);
+
+          slide.addEventListener("click", () => {
+            const currentSec = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+            video.pause();
+            openCornerPlayer(ad, currentSec);
+          });
+        } else {
+          const img = document.createElement("img");
+          img.src = ad.src;
+          img.alt = ad.title || "Publicidade";
+          slide.appendChild(img);
+
+          slide.addEventListener("click", () => {
+            if (ad.link) {
+              window.open(ad.link, "_blank", "noopener,noreferrer");
+            }
+          });
+        }
+
+        stageEl.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "tf-ad-dot" + (idx === currentIndex ? " is-active" : "");
+        dot.setAttribute("aria-label", `Anúncio ${idx + 1}`);
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToSlide(idx);
+        });
+        dotsEl.appendChild(dot);
+      });
+
+      scheduleNextSlide();
+    }
+
+    function goToSlide(index) {
+      if (!activeAds.length) return;
+      currentIndex = (index + activeAds.length) % activeAds.length;
+      renderCarousel();
+    }
+
+    function scheduleNextSlide() {
+      clearTimer();
+      if ((pipEl && !pipEl.hidden) || activeAds.length <= 1) return;
+
+      const currentAd = activeAds[currentIndex];
+      const durationMs = Math.max(2, Number(currentAd?.previewSeconds || 10)) * 1000;
+
+      slideTimer = setTimeout(() => {
+        goToSlide(currentIndex + 1);
+      }, durationMs);
+    }
+
+    prevBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(currentIndex - 1);
+    });
+
+    nextBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(currentIndex + 1);
+    });
+
+    pipCloseEl?.addEventListener("click", closeCornerPlayer);
+
+    renderCarousel();
+  })();
+</script>
+
+<script>
+  function initHeadlineCarousel() {
+    const carousel = document.querySelector<HTMLElement>("#headline-carousel");
+    const track = document.querySelector<HTMLElement>("#carousel-track");
+    if (!carousel || !track || carousel.dataset.initialized === "true") return;
+
+    const maxDays = Number(carousel.dataset.maxDays) || 3;
+    const minFallback = Number(carousel.dataset.minFallback) || 4;
+    const maxAgeMs = maxDays * 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
+
+    const allSlides = Array.from(
+      track.querySelectorAll<HTMLElement>(".carousel-slide")
+    );
+    const allDots = Array.from(
+      carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")
+    );
+
+    const freshSlides = allSlides.filter(slide => {
+      const pubMs = Date.parse(slide.dataset.pubDatetime || "");
+      return !Number.isNaN(pubMs) && nowMs - pubMs <= maxAgeMs;
+    });
+
+    const fallbackSlides =
+      freshSlides.length < minFallback
+        ? allSlides
+            .filter(slide => !freshSlides.includes(slide))
+            .slice(0, minFallback - freshSlides.length)
+        : [];
+
+    const activeSlides = [...freshSlides, ...fallbackSlides];
+    const activeSet = new Set(activeSlides);
+
+    allSlides.forEach((slide, idx) => {
+      const keep = activeSet.has(slide);
+      slide.classList.toggle("hidden", !keep);
+      if (!keep) {
+        slide.remove();
+      }
+      if (allDots[idx] && !keep) {
+        allDots[idx].remove();
+      }
+    });
+
+    const slides = Array.from(
+      track.querySelectorAll<HTMLElement>(".carousel-slide")
+    );
+    const dots = Array.from(
+      carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")
+    );
+    const badge = document.querySelector<HTMLElement>("#carousel-count-badge");
+    const controls = carousel.querySelector<HTMLElement>("#carousel-controls");
+    const prevBtn = carousel.querySelector<HTMLButtonElement>("#carousel-prev");
+    const nextBtn = carousel.querySelector<HTMLButtonElement>("#carousel-next");
+
+    if (badge) {
+      badge.textContent = `Manchetes (${slides.length})`;
+    }
+
+    if (slides.length <= 1) {
+      controls?.classList.add("hidden");
+      return;
+    }
+
+    carousel.dataset.initialized = "true";
+
+    const intervalMs = Number(carousel.dataset.interval) || 5500;
+    let currentIndex = 0;
+    let paused = false;
+    let timerId: number | undefined;
+
+    const goToSlide = (targetIndex: number) => {
+      currentIndex =
+        ((targetIndex % slides.length) + slides.length) % slides.length;
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+      slides.forEach((slide, idx) => {
+        slide.setAttribute("aria-hidden", idx === currentIndex ? "false" : "true");
+      });
+
+      dots.forEach((dot, idx) => {
+        const isCurrent = idx === currentIndex;
+        dot.setAttribute("aria-selected", isCurrent ? "true" : "false");
+        dot.classList.toggle("bg-accent", isCurrent);
+        dot.classList.toggle("w-6", isCurrent);
+        dot.classList.toggle("bg-foreground/25", !isCurrent);
+        dot.classList.toggle("w-2", !isCurrent);
+      });
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      timerId = window.setInterval(() => {
+        if (!paused && !document.hidden) {
+          goToSlide(currentIndex + 1);
+        }
+      }, intervalMs);
+    };
+
+    const stopTimer = () => {
+      if (timerId !== undefined) {
+        window.clearInterval(timerId);
+        timerId = undefined;
+      }
+    };
+
+    nextBtn?.addEventListener("click", () => {
+      goToSlide(currentIndex + 1);
+      startTimer();
+    });
+
+    prevBtn?.addEventListener("click", () => {
+      goToSlide(currentIndex - 1);
+      startTimer();
+    });
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener("click", () => {
+        goToSlide(idx);
+        startTimer();
+      });
+    });
+
+    carousel.addEventListener("mouseenter", () => {
+      paused = true;
+    });
+    carousel.addEventListener("mouseleave", () => {
+      paused = false;
+    });
+    carousel.addEventListener(
+      "touchstart",
+      () => {
+        paused = true;
+      },
+      { passive: true }
+    );
+    carousel.addEventListener("touchend", () => {
+      window.setTimeout(() => {
+        paused = false;
+      }, 2500);
+    });
+
+    startTimer();
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
+      ?.dataset;
+    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+    if (indexLayout?.layout) {
+      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
+    }
+    initHeadlineCarousel();
+  });
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    initHeadlineCarousel();
+  }
+</script>
