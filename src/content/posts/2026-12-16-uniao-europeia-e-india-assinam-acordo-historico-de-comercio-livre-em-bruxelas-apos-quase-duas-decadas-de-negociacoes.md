@@ -7,7 +7,7 @@ pubDatetime: 2026-12-16T11:33:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - Negócios
 ogImage: ../../assets/images/IMG_3274.jpeg
 videos:
   - src: /media/ScreenRecording_12-16-2026 11-37-28_1(1)(1).mov
