@@ -100,3 +100,46 @@ content:
       - name: body
         label: Corpo da Notícia
         type: rich-text
+
+  - name: publicidade
+    label: Publicidade (Carrossel)
+    path: src/data/adms.json
+    format: json
+    fields:
+      - name: ads
+        label: Anúncios no Carrossel
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: Identificador (opcional)
+            type: string
+          - name: title
+            label: Título / Empresa
+            type: string
+            required: true
+          - name: type
+            label: Tipo de Mídia
+            type: select
+            options:
+              values:
+                - image
+                - video
+            default: image
+          - name: src
+            label: Fotografia / Banner ou Vídeo (.mp4 / .mov)
+            type: file
+            options:
+              media: midia_publica
+            required: true
+          - name: link
+            label: Link ao Clicar (opcional)
+            type: string
+          - name: previewSeconds
+            label: Tempo no Carrossel (segundos)
+            type: number
+            default: 10
+          - name: active
+            label: Visível no Carrossel
+            type: boolean
+            default: true
