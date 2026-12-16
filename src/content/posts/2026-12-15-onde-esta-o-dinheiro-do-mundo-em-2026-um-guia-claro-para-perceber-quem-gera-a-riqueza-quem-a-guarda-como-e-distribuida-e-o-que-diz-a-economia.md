@@ -4,7 +4,7 @@ title: >-
   riqueza, quem a guarda, como é distribuída e o que diz a economia
 author: Redação The Facts
 pubDatetime: 2026-12-15T13:44:00Z
-featured: true
+featured: false
 draft: false
 tags:
   - Economia
