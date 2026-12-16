@@ -1,3 +1,12 @@
 {
-  "ads": []
+  "ads": [
+    {
+      "title": "Insider",
+      "type": "video",
+      "src": "/media/ScreenRecording_12-16-2026 03-52-10_1.mov",
+      "link": "https://www.insiderstore.com.br/",
+      "previewSeconds": 10,
+      "active": true
+    }
+  ]
 }
