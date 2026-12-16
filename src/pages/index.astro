@@ -1,4 +1,4 @@
-    ---
+---
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
@@ -11,6 +11,37 @@ import { getSortedPosts } from "@/utils/getSortedPosts";
 import { slugifyStr } from "@/utils/slugify";
 import config from "@/config";
 
+interface AdItem {
+  id: string;
+  title: string;
+  type: "image" | "video";
+  src: string;
+  link?: string;
+  previewSeconds?: number;
+  active: boolean;
+}
+
+const initialAds: AdItem[] = [
+  {
+    id: "ad-1",
+    title: "Campanha Vídeo (10s no carrossel / completa no canto)",
+    type: "video",
+    src: "/ads/exemplo-20s.mp4",
+    link: "https://thefacts.pt",
+    previewSeconds: 10,
+    active: true,
+  },
+  {
+    id: "ad-2",
+    title: "Campanha Fotografia",
+    type: "image",
+    src: "/ads/exemplo-banner.jpg",
+    link: "https://thefacts.pt",
+    previewSeconds: 6,
+    active: true,
+  },
+];
+
 const MAX_FEATURED_ITEMS = 16;
 const MAX_FEATURED_DAYS = 3;
 const MIN_FALLBACK_ITEMS = 4;
@@ -22,10 +53,7 @@ const locale = Astro.currentLocale ?? config.site.lang;
 const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
 
-// Notícias marcadas como destaque (featured)
 const allFeaturedPosts = sortedPosts.filter(({ data }) => Boolean(data.featured));
-
-// Apenas notícias em destaque com no máximo 3 dias (até 16)
 const nowMs = Date.now();
 const maxAgeMs = MAX_FEATURED_DAYS * MS_PER_DAY;
 
@@ -33,8 +61,6 @@ const freshFeaturedPosts = allFeaturedPosts
   .filter(({ data }) => nowMs - new Date(data.pubDatetime).getTime() <= maxAgeMs)
   .slice(0, MAX_FEATURED_ITEMS);
 
-// Rede de segurança: se houver menos de 4 notícias recentes em destaque,
-// completa com as mais recentes em destaque (máx. 16 no total)
 const fallbackFeaturedPosts =
   freshFeaturedPosts.length < MIN_FALLBACK_ITEMS
     ? allFeaturedPosts
@@ -58,7 +84,6 @@ const dateFormatter = new Intl.DateTimeFormat("pt-PT", {
   year: "numeric",
 });
 
-// Agrupa notícias por secção (tags) de forma dinâmica
 const tagMap = new Map<string, typeof sortedPosts>();
 for (const post of sortedPosts) {
   const tags = post.data.tags ?? [];
@@ -97,20 +122,26 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     data-home-path={homePath}
     class="app-layout my-1"
   >
-    <!-- Faixa Editorial Tipográfica Limpa -->
     <section
-      id="hero"
-      class="border-border mt-5 border-t border-b py-4"
+      id="tf-ad-slot"
+      aria-label="Publicidade"
+      class="border-border mt-5 overflow-hidden border-t border-b"
     >
-      <p class="text-accent text-[11px] font-bold tracking-[0.22em] uppercase">
-        Os Factos Primeiro
-      </p>
-      <p class="mt-1.5 max-w-2xl font-serif text-base leading-snug font-medium opacity-90 sm:text-xl">
-        Informação rigorosa, atualidade e análise independente pela redação do The Facts.
-      </p>
+      <div class="tf-ad-frame" id="tf-ad-frame">
+        <span class="tf-ad-badge">PUBLICIDADE</span>
+        <div class="tf-ad-stage" id="tf-ad-stage"></div>
+
+        <div class="tf-ad-controls">
+          <button type="button" class="tf-ad-btn" id="tf-ad-prev" aria-label="Anúncio anterior">‹</button>
+          <div class="tf-ad-dots" id="tf-ad-dots" role="tablist" aria-label="Selecionar anúncio"></div>
+          <button type="button" class="tf-ad-btn" id="tf-ad-next" aria-label="Anúncio seguinte">›</button>
+          <button type="button" class="tf-ad-btn tf-ad-manage-trigger" id="tf-open-ad-manager" title="Gerir anúncios">
+            + Anúncios
+          </button>
+        </div>
+      </div>
     </section>
 
-    <!-- Manchete em Destaque: Carrossel Horizontal Compacto (máx. 16, validade 3 dias) -->
     {
       carouselPosts.length > 0 && (
         <section id="featured" class="pt-4 pb-4">
@@ -164,10 +195,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
                     >
                       {
                         imgSrc && (
-                          <a
-                            href={postUrl}
-                            class="block shrink-0 overflow-hidden rounded-lg"
-                          >
+                          <a href={postUrl} class="block shrink-0 overflow-hidden rounded-lg">
                             <img
                               src={imgSrc}
                               alt={post.data.title}
@@ -187,10 +215,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
                         </div>
 
                         <h3 class="line-clamp-2 font-serif text-base leading-snug font-bold sm:text-lg">
-                          <a
-                            href={postUrl}
-                            class="hover:text-accent transition-colors"
-                          >
+                          <a href={postUrl} class="hover:text-accent transition-colors">
                             {post.data.title}
                           </a>
                         </h3>
@@ -262,7 +287,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       )
     }
 
-    <!-- Últimas Notícias -->
     {
       recentPosts.length > 0 && (
         <section
@@ -287,7 +311,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       )
     }
 
-    <!-- Secções Editoriais por Etiqueta -->
     {
       editorialSections.length > 0 && (
         <section
@@ -333,6 +356,125 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       </LinkButton>
     </div>
   </main>
+  <!-- Mini-leitor no canto inferior direito com som e duração completa ao clicar no vídeo -->
+  <aside class="tf-pip-player" id="tf-pip-player" aria-live="polite" hidden>
+    <div class="tf-pip-header">
+      <span class="tf-pip-label" id="tf-pip-title">Publicidade</span>
+      <div class="tf-pip-actions">
+        <a
+          class="tf-pip-link"
+          id="tf-pip-cta"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Visitar
+        </a>
+        <button
+          type="button"
+          class="tf-pip-close"
+          id="tf-pip-close"
+          aria-label="Fechar reprodução"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="tf-pip-body" id="tf-pip-body"></div>
+  </aside>
+
+  <!-- Gestor rápido de anúncios -->
+  <div class="tf-ad-modal" id="tf-ad-modal" hidden>
+    <div class="tf-ad-modal-card">
+      <div class="tf-ad-modal-head">
+        <strong>Gerir Carrossel de Publicidade</strong>
+        <button
+          type="button"
+          id="tf-close-ad-manager"
+          aria-label="Fechar gestor"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="tf-ad-form" class="tf-ad-form">
+        <input type="hidden" id="tf-ad-edit-id" />
+
+        <label>
+          Título / Marca
+          <input
+            type="text"
+            id="tf-ad-title"
+            placeholder="Ex.: Marca Parceira"
+            required
+          />
+        </label>
+
+        <label>
+          Tipo de criativo
+          <select id="tf-ad-type">
+            <option value="image">Fotografia / Imagem</option>
+            <option value="video">Vídeo</option>
+          </select>
+        </label>
+
+        <label>
+          Caminho ou URL da foto/vídeo
+          <input
+            type="text"
+            id="tf-ad-src"
+            placeholder="/ads/campanha-1.mp4 ou https://..."
+            required
+          />
+        </label>
+
+        <label>
+          Escolher ficheiro do dispositivo (opcional)
+          <input type="file" id="tf-ad-file" accept="image/*,video/*" />
+        </label>
+
+        <label>
+          Link de destino ao clicar (opcional)
+          <input type="url" id="tf-ad-link" placeholder="https://exemplo.pt" />
+        </label>
+
+        <label>
+          Tempo no carrossel (segundos)
+          <input
+            type="number"
+            id="tf-ad-preview-sec"
+            min="2"
+            max="120"
+            value="10"
+          />
+        </label>
+
+        <label class="tf-ad-check">
+          <input type="checkbox" id="tf-ad-active" checked />
+          Ativo no carrossel
+        </label>
+
+        <div class="tf-ad-form-btns">
+          <button type="submit" id="tf-ad-save-btn">Guardar anúncio</button>
+          <button type="button" id="tf-ad-cancel-edit" hidden>
+            Cancelar edição
+          </button>
+        </div>
+      </form>
+
+      <div class="tf-ad-list-wrap">
+        <div class="tf-ad-list-head">
+          <span>Anúncios configurados</span>
+          <div class="tf-ad-export-group">
+            <button type="button" id="tf-ad-export-json">Copiar JSON</button>
+            <button type="button" id="tf-ad-download-json">Baixar JSON</button>
+          </div>
+        </div>
+        <ul class="tf-ad-list" id="tf-ad-list"></ul>
+      </div>
+    </div>
+  </div>
+
   <Footer />
 </Layout>
 
@@ -347,7 +489,610 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       transition: none !important;
     }
   }
+
+  /* Espaço exato entre barras onde ficava "Os Factos Primeiro" */
+  .tf-ad-frame {
+    position: relative;
+    width: 100%;
+    height: 76px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (min-width: 640px) {
+    .tf-ad-frame {
+      height: 84px;
+    }
+  }
+
+  .tf-ad-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .tf-ad-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    cursor: pointer;
+  }
+
+  .tf-ad-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .tf-ad-slide img,
+  .tf-ad-slide video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .tf-ad-badge {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    z-index: 3;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    pointer-events: none;
+  }
+
+  .tf-ad-controls {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tf-ad-btn {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .tf-ad-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .tf-ad-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+  }
+
+  .tf-ad-dot.is-active {
+    background: #ffffff;
+    transform: scale(1.2);
+  }
+
+  .tf-pip-player {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    width: min(300px, calc(100vw - 24px));
+    background: #111111;
+    color: #ffffff;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .tf-pip-player[hidden] {
+    display: none;
+  }
+
+  .tf-pip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #1b1b1b;
+    font-size: 11px;
+  }
+
+  .tf-pip-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tf-pip-link {
+    color: #93c5fd;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .tf-pip-close {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  .tf-pip-body video {
+    display: block;
+    width: 100%;
+    max-height: 210px;
+    background: #000000;
+  }
+
+  .tf-ad-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .tf-ad-modal[hidden] {
+    display: none;
+  }
+
+  .tf-ad-modal-card {
+    width: min(520px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #141414;
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .tf-ad-modal-head,
+  .tf-ad-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .tf-ad-export-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tf-ad-form {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tf-ad-form label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tf-ad-form input,
+  .tf-ad-form select {
+    padding: 7px 9px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 13px;
+  }
+
+  .tf-ad-check {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tf-ad-form-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tf-ad-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .tf-ad-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .tf-ad-item-actions {
+    display: flex;
+    gap: 6px;
+  }
 </style>
+
+<script is:inline define:vars={{ initialAds }}>
+  (() => {
+    const STORAGE_KEY = "thefacts_ad_carousel_v1";
+
+    const slotEl = document.getElementById("tf-ad-slot");
+    const stageEl = document.getElementById("tf-ad-stage");
+    const dotsEl = document.getElementById("tf-ad-dots");
+    const prevBtn = document.getElementById("tf-ad-prev");
+    const nextBtn = document.getElementById("tf-ad-next");
+
+    const pipEl = document.getElementById("tf-pip-player");
+    const pipTitleEl = document.getElementById("tf-pip-title");
+    const pipBodyEl = document.getElementById("tf-pip-body");
+    const pipCtaEl = document.getElementById("tf-pip-cta");
+    const pipCloseEl = document.getElementById("tf-pip-close");
+
+    const modalEl = document.getElementById("tf-ad-modal");
+    const openMgrBtn = document.getElementById("tf-open-ad-manager");
+    const closeMgrBtn = document.getElementById("tf-close-ad-manager");
+    const formEl = document.getElementById("tf-ad-form");
+    const listEl = document.getElementById("tf-ad-list");
+    const exportBtn = document.getElementById("tf-ad-export-json");
+    const downloadBtn = document.getElementById("tf-ad-download-json");
+
+    if (!slotEl || !stageEl || !dotsEl) return;
+
+    let ads = loadAds();
+    let activeAds = [];
+    let currentIndex = 0;
+    let slideTimer = null;
+
+    function loadAds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...initialAds];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...initialAds];
+      } catch {
+        return [...initialAds];
+      }
+    }
+
+    function saveAds() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ads));
+      } catch {}
+    }
+
+    function clearTimer() {
+      if (slideTimer) {
+        clearTimeout(slideTimer);
+        slideTimer = null;
+      }
+    }
+
+    function openCornerPlayer(ad, startAtTime = 0) {
+      clearTimer();
+      if (!pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
+
+      pipTitleEl.textContent = ad.title || "Publicidade";
+      pipBodyEl.innerHTML = "";
+
+      if (ad.link) {
+        pipCtaEl.href = ad.link;
+        pipCtaEl.hidden = false;
+      } else {
+        pipCtaEl.hidden = true;
+      }
+
+      const fullVideo = document.createElement("video");
+      fullVideo.src = ad.src;
+      fullVideo.controls = true;
+      fullVideo.playsInline = true;
+      fullVideo.muted = false;
+      fullVideo.autoplay = true;
+      fullVideo.loop = false;
+
+      fullVideo.addEventListener("loadedmetadata", () => {
+        if (startAtTime > 0 && startAtTime < fullVideo.duration) {
+          fullVideo.currentTime = startAtTime;
+        }
+        fullVideo.play().catch(() => {});
+      });
+
+      fullVideo.addEventListener("ended", () => {
+        closeCornerPlayer();
+      });
+
+      pipBodyEl.appendChild(fullVideo);
+      pipEl.hidden = false;
+    }
+
+    function closeCornerPlayer() {
+      if (!pipEl || !pipBodyEl) return;
+      const vid = pipBodyEl.querySelector("video");
+      if (vid) {
+        vid.pause();
+        vid.src = "";
+      }
+      pipBodyEl.innerHTML = "";
+      pipEl.hidden = true;
+      scheduleNextSlide();
+    }
+
+    function renderCarousel() {
+      clearTimer();
+      activeAds = ads.filter((a) => a.active && a.src);
+      stageEl.innerHTML = "";
+      dotsEl.innerHTML = "";
+
+      if (!activeAds.length) {
+        slotEl.style.display = "none";
+        return;
+      }
+
+      slotEl.style.display = "";
+      if (currentIndex >= activeAds.length) currentIndex = 0;
+
+      activeAds.forEach((ad, idx) => {
+        const slide = document.createElement("div");
+        slide.className = "tf-ad-slide" + (idx === currentIndex ? " is-active" : "");
+
+        if (ad.type === "video") {
+          const video = document.createElement("video");
+          video.src = ad.src;
+          video.muted = true;
+          video.defaultMuted = true;
+          video.playsInline = true;
+          video.autoplay = idx === currentIndex;
+          video.loop = false;
+          video.preload = "metadata";
+          slide.appendChild(video);
+
+          slide.addEventListener("click", () => {
+            const currentSec = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+            video.pause();
+            openCornerPlayer(ad, currentSec);
+          });
+        } else {
+          const img = document.createElement("img");
+          img.src = ad.src;
+          img.alt = ad.title || "Publicidade";
+          slide.appendChild(img);
+
+          slide.addEventListener("click", () => {
+            if (ad.link) {
+              window.open(ad.link, "_blank", "noopener,noreferrer");
+            }
+          });
+        }
+
+        stageEl.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "tf-ad-dot" + (idx === currentIndex ? " is-active" : "");
+        dot.setAttribute("aria-label", `Anúncio ${idx + 1}`);
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToSlide(idx);
+        });
+        dotsEl.appendChild(dot);
+      });
+
+      scheduleNextSlide();
+    }
+
+    function goToSlide(index) {
+      if (!activeAds.length) return;
+      currentIndex = (index + activeAds.length) % activeAds.length;
+      renderCarousel();
+    }
+
+    function scheduleNextSlide() {
+      clearTimer();
+      if ((pipEl && !pipEl.hidden) || activeAds.length <= 1) return;
+
+      const currentAd = activeAds[currentIndex];
+      const durationMs = Math.max(2, Number(currentAd?.previewSeconds || 10)) * 1000;
+
+      slideTimer = setTimeout(() => {
+        goToSlide(currentIndex + 1);
+      }, durationMs);
+    }
+
+    function renderManagerList() {
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      ads.forEach((ad) => {
+        const li = document.createElement("li");
+        li.className = "tf-ad-item";
+        li.innerHTML = `
+          <div>
+            <strong>${ad.title}</strong><br />
+            <span>${ad.type === "video" ? "Vídeo" : "Foto"} · ${ad.previewSeconds || 10}s no carrossel · ${ad.active ? "Ativo" : "Pausado"}</span>
+          </div>
+          <div class="tf-ad-item-actions">
+            <button type="button" data-action="toggle" data-id="${ad.id}">${ad.active ? "Pausar" : "Ativar"}</button>
+            <button type="button" data-action="edit" data-id="${ad.id}">Substituir</button>
+            <button type="button" data-action="delete" data-id="${ad.id}">Remover</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    function resetForm() {
+      const editIdEl = document.getElementById("tf-ad-edit-id");
+      const cancelEditEl = document.getElementById("tf-ad-cancel-edit");
+      const secEl = document.getElementById("tf-ad-preview-sec");
+      const activeEl = document.getElementById("tf-ad-active");
+
+      if (editIdEl) editIdEl.value = "";
+      if (cancelEditEl) cancelEditEl.hidden = true;
+      formEl?.reset();
+      if (secEl) secEl.value = "10";
+      if (activeEl) activeEl.checked = true;
+    }
+
+    document.getElementById("tf-ad-file")?.addEventListener("change", (e) => {
+      const input = e.target;
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const srcEl = document.getElementById("tf-ad-src");
+        const typeEl = document.getElementById("tf-ad-type");
+        if (srcEl) srcEl.value = String(reader.result || "");
+        if (typeEl) typeEl.value = file.type.startsWith("video/") ? "video" : "image";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    formEl?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("tf-ad-edit-id")?.value || "";
+      const payload = {
+        id: editId || `ad-${Date.now()}`,
+        title: document.getElementById("tf-ad-title")?.value.trim() || "Publicidade",
+        type: document.getElementById("tf-ad-type")?.value === "video" ? "video" : "image",
+        src: document.getElementById("tf-ad-src")?.value.trim() || "",
+        link: document.getElementById("tf-ad-link")?.value.trim() || "",
+        previewSeconds: Number(document.getElementById("tf-ad-preview-sec")?.value) || 10,
+        active: Boolean(document.getElementById("tf-ad-active")?.checked),
+      };
+
+      if (editId) {
+        ads = ads.map((item) => (item.id === editId ? payload : item));
+      } else {
+        ads.push(payload);
+      }
+
+      saveAds();
+      renderCarousel();
+      renderManagerList();
+      resetForm();
+    });
+
+    listEl?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const target = ads.find((a) => a.id === id);
+      if (!target) return;
+
+      if (action === "toggle") {
+        target.active = !target.active;
+      } else if (action === "delete") {
+        ads = ads.filter((a) => a.id !== id);
+      } else if (action === "edit") {
+        const editIdEl = document.getElementById("tf-ad-edit-id");
+        const titleEl = document.getElementById("tf-ad-title");
+        const typeEl = document.getElementById("tf-ad-type");
+        const srcEl = document.getElementById("tf-ad-src");
+        const linkEl = document.getElementById("tf-ad-link");
+        const secEl = document.getElementById("tf-ad-preview-sec");
+        const activeEl = document.getElementById("tf-ad-active");
+        const cancelEditEl = document.getElementById("tf-ad-cancel-edit");
+
+        if (editIdEl) editIdEl.value = target.id;
+        if (titleEl) titleEl.value = target.title || "";
+        if (typeEl) typeEl.value = target.type || "image";
+        if (srcEl) srcEl.value = target.src || "";
+        if (linkEl) linkEl.value = target.link || "";
+        if (secEl) secEl.value = String(target.previewSeconds || 10);
+        if (activeEl) activeEl.checked = Boolean(target.active);
+        if (cancelEditEl) cancelEditEl.hidden = false;
+        return;
+      }
+
+      saveAds();
+      renderCarousel();
+      renderManagerList();
+    });
+
+    document.getElementById("tf-ad-cancel-edit")?.addEventListener("click", resetForm);
+
+    openMgrBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      renderManagerList();
+      if (modalEl) modalEl.hidden = false;
+    });
+
+    closeMgrBtn?.addEventListener("click", () => {
+      if (modalEl) modalEl.hidden = true;
+      resetForm();
+    });
+
+    exportBtn?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(JSON.stringify(ads, null, 2));
+      exportBtn.textContent = "Copiado!";
+      setTimeout(() => {
+        exportBtn.textContent = "Copiar JSON";
+      }, 1500);
+    });
+
+    downloadBtn?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(ads, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "thefacts-ads.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    prevBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(currentIndex - 1);
+    });
+
+    nextBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(currentIndex + 1);
+    });
+
+    pipCloseEl?.addEventListener("click", closeCornerPlayer);
+
+    renderCarousel();
+  })();
+</script>
 
 <script>
   function initHeadlineCarousel() {
