@@ -5,13 +5,32 @@ import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import Tag from "@/components/Tag.astro";
 import { getUniqueTags } from "@/utils/getUniqueTags";
+import { slugifyStr } from "@/utils/slugify";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 const posts = await getCollection("posts", ({ data }) => !data.draft);
 const tags = getUniqueTags(posts);
+
+const countBySlug = new Map<string, number>();
+for (const post of posts) {
+  const postTags = post.data.tags ?? [];
+  const seen = new Set<string>();
+  for (const rawTag of postTags) {
+    const clean = rawTag.trim();
+    if (!clean) continue;
+    const slug = slugifyStr(clean);
+    if (!seen.has(slug)) {
+      seen.add(slug);
+      countBySlug.set(slug, (countBySlug.get(slug) ?? 0) + 1);
+    }
+  }
+}
+
+const sortedSections = [...tags].sort((a, b) =>
+  a.tagName.localeCompare(b.tagName, "pt", { sensitivity: "base" })
+);
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -23,8 +42,51 @@ const t = useTranslations(locale);
   <Breadcrumb />
 
   <Main pageTitle={t.pages.tagsTitle} pageDesc={t.pages.tagsDesc}>
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
+    <div class="border-border/80 mb-6 flex items-center justify-between border-b pb-3">
+      <div class="flex items-center gap-2.5">
+        <span class="bg-accent h-5 w-1.5 rounded-full" />
+        <h2 class="text-sm font-extrabold tracking-widest uppercase sm:text-base">
+          Cadernos e Editorias
+        </h2>
+      </div>
+      <span class="text-xs font-semibold tracking-wider uppercase opacity-70">
+        {sortedSections.length} secções
+      </span>
+    </div>
+
+    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {
+        sortedSections.map(({ tag, tagName }) => {
+          const totalArticles = countBySlug.get(tag) ?? 0;
+          const articleLabel =
+            totalArticles === 1 ? "1 notícia" : `${totalArticles} notícias`;
+
+          return (
+            <li>
+              <a
+                href={`/tags/${tag}/`}
+                class="group border-border bg-muted/10 hover:border-accent hover:bg-accent/5 focus-visible:ring-accent flex items-center justify-between gap-3 rounded-lg border px-4 py-3.5 transition-all duration-200 focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <div class="min-w-0">
+                  <span class="group-hover:text-accent block truncate font-serif text-base font-bold tracking-tight transition-colors sm:text-lg">
+                    {tagName}
+                  </span>
+                  <span class="block text-[11px] font-semibold tracking-wider uppercase opacity-65">
+                    {articleLabel}
+                  </span>
+                </div>
+
+                <span
+                  class="border-border group-hover:border-accent group-hover:bg-accent group-hover:text-background inline-flex size-8 shrink-0 items-center justify-center rounded-md border text-sm font-bold transition-colors"
+                  aria-hidden="true"
+                >
+                  →
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
     </ul>
   </Main>
 
