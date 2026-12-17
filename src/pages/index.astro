@@ -100,12 +100,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       <div class="tf-ad-frame" id="tf-ad-frame">
         <span class="tf-ad-badge">PUBLICIDADE</span>
         <div class="tf-ad-stage" id="tf-ad-stage"></div>
-
-        <div class="tf-ad-controls">
-          <button type="button" class="tf-ad-btn" id="tf-ad-prev" aria-label="Anúncio anterior">‹</button>
-          <div class="tf-ad-dots" id="tf-ad-dots" role="tablist" aria-label="Selecionar anúncio"></div>
-          <button type="button" class="tf-ad-btn" id="tf-ad-next" aria-label="Anúncio seguinte">›</button>
-        </div>
       </div>
     </section>
 
@@ -360,7 +354,8 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #carousel-track {
+    #carousel-track,
+    .tf-ad-slide {
       transition: none !important;
     }
   }
@@ -368,16 +363,17 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
   .tf-ad-frame {
     position: relative;
     width: 100%;
-    height: 76px;
+    height: 84px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: #0c0c0c;
   }
 
   @media (min-width: 640px) {
     .tf-ad-frame {
-      height: 84px;
+      height: 96px;
     }
   }
 
@@ -394,14 +390,18 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     width: 100%;
     height: 100%;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.9s ease-in-out, visibility 0.9s ease-in-out;
     cursor: pointer;
+    will-change: opacity;
   }
 
   .tf-ad-slide.is-active {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    z-index: 1;
   }
 
   .tf-ad-slide img,
@@ -417,7 +417,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
 
   .tf-ad-badge {
     position: absolute;
-    top: 4px;
+    top: 5px;
     left: 8px;
     z-index: 3;
     font-size: 9px;
@@ -426,51 +426,9 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     text-transform: uppercase;
     padding: 2px 6px;
     border-radius: 3px;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(0, 0, 0, 0.72);
     color: #ffffff;
     pointer-events: none;
-  }
-
-  .tf-ad-controls {
-    position: absolute;
-    right: 8px;
-    bottom: 4px;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .tf-ad-btn {
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(0, 0, 0, 0.65);
-    color: #ffffff;
-    font-size: 11px;
-    line-height: 1;
-    padding: 3px 6px;
-    border-radius: 3px;
-    cursor: pointer;
-  }
-
-  .tf-ad-dots {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-  }
-
-  .tf-ad-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    border: 0;
-    padding: 0;
-    background: rgba(255, 255, 255, 0.45);
-    cursor: pointer;
-  }
-
-  .tf-ad-dot.is-active {
-    background: #ffffff;
-    transform: scale(1.2);
   }
 
   .tf-pip-player {
@@ -534,9 +492,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
   (() => {
     const slotEl = document.getElementById("tf-ad-slot");
     const stageEl = document.getElementById("tf-ad-stage");
-    const dotsEl = document.getElementById("tf-ad-dots");
-    const prevBtn = document.getElementById("tf-ad-prev");
-    const nextBtn = document.getElementById("tf-ad-next");
 
     const pipEl = document.getElementById("tf-pip-player");
     const pipTitleEl = document.getElementById("tf-pip-title");
@@ -544,7 +499,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     const pipCtaEl = document.getElementById("tf-pip-cta");
     const pipCloseEl = document.getElementById("tf-pip-close");
 
-    if (!slotEl || !stageEl || !dotsEl) return;
+    if (!slotEl || !stageEl) return;
 
     const rawAds = Array.isArray(initialAds)
       ? initialAds
@@ -553,8 +508,17 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
         : [];
 
     const activeAds = rawAds.filter(a => a && a.active && a.src);
+    if (!activeAds.length) {
+      slotEl.style.display = "none";
+      return;
+    }
+
+    slotEl.style.display = "";
+
     let currentIndex = 0;
     let slideTimer = null;
+    const slideElements = [];
+    const videoElements = [];
 
     function clearTimer() {
       if (slideTimer) {
@@ -565,6 +529,8 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
 
     function openCornerPlayer(ad, startAtTime = 0) {
       clearTimer();
+      videoElements.forEach(v => v.pause());
+
       if (!pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
 
       pipTitleEl.textContent = ad.title || "Publicidade";
@@ -609,75 +575,30 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       }
       pipBodyEl.innerHTML = "";
       pipEl.hidden = true;
+      syncActiveVideo();
       scheduleNextSlide();
     }
 
-    function renderCarousel() {
-      clearTimer();
-      stageEl.innerHTML = "";
-      dotsEl.innerHTML = "";
-
-      if (!activeAds.length) {
-        slotEl.style.display = "none";
-        return;
-      }
-
-      slotEl.style.display = "";
-      if (currentIndex >= activeAds.length) currentIndex = 0;
-
-      activeAds.forEach((ad, idx) => {
-        const slide = document.createElement("div");
-        slide.className = "tf-ad-slide" + (idx === currentIndex ? " is-active" : "");
-
-        if (ad.type === "video") {
-          const video = document.createElement("video");
-          video.src = ad.src;
-          video.muted = true;
-          video.defaultMuted = true;
-          video.playsInline = true;
-          video.autoplay = idx === currentIndex;
-          video.loop = false;
-          video.preload = "metadata";
-          slide.appendChild(video);
-
-          slide.addEventListener("click", () => {
-            const currentSec = Number.isFinite(video.currentTime) ? video.currentTime : 0;
-            video.pause();
-            openCornerPlayer(ad, currentSec);
-          });
+    function syncActiveVideo() {
+      const pipIsOpen = Boolean(pipEl && !pipEl.hidden);
+      videoElements.forEach((vid, idx) => {
+        if (idx === currentIndex && !pipIsOpen) {
+          vid.play().catch(() => {});
         } else {
-          const img = document.createElement("img");
-          img.src = ad.src;
-          img.alt = ad.title || "Publicidade";
-          slide.appendChild(img);
-
-          slide.addEventListener("click", () => {
-            if (ad.link) {
-              window.open(ad.link, "_blank", "noopener,noreferrer");
-            }
-          });
+          vid.pause();
         }
+      });
+    }
 
-        stageEl.appendChild(slide);
+    function setActiveSlide(nextIndex) {
+      currentIndex = ((nextIndex % activeAds.length) + activeAds.length) % activeAds.length;
 
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "tf-ad-dot" + (idx === currentIndex ? " is-active" : "");
-        dot.setAttribute("aria-label", `Anúncio ${idx + 1}`);
-        dot.addEventListener("click", (e) => {
-          e.stopPropagation();
-          goToSlide(idx);
-        });
-        dotsEl.appendChild(dot);
+      slideElements.forEach((slide, idx) => {
+        slide.classList.toggle("is-active", idx === currentIndex);
       });
 
+      syncActiveVideo();
       scheduleNextSlide();
-    }
-
-    function goToSlide(index) {
-      if (!activeAds.length) return;
-      currentIndex = (index + activeAds.length) % activeAds.length;
-      renderCarousel();
     }
 
     function scheduleNextSlide() {
@@ -687,24 +608,73 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       const currentAd = activeAds[currentIndex];
       const durationMs = Math.max(2, Number(currentAd?.previewSeconds || 10)) * 1000;
 
-      slideTimer = setTimeout(() => {
-        goToSlide(currentIndex + 1);
+      slideTimer = window.setTimeout(() => {
+        setActiveSlide(currentIndex + 1);
       }, durationMs);
     }
 
-    prevBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      goToSlide(currentIndex - 1);
-    });
+    function buildCarousel() {
+      stageEl.innerHTML = "";
+      slideElements.length = 0;
+      videoElements.length = 0;
 
-    nextBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      goToSlide(currentIndex + 1);
+      activeAds.forEach((ad, idx) => {
+        const slide = document.createElement("div");
+        slide.className = "tf-ad-slide" + (idx === 0 ? " is-active" : "");
+
+        if (ad.type === "video") {
+          const video = document.createElement("video");
+          video.src = ad.src;
+          video.muted = true;
+          video.defaultMuted = true;
+          video.playsInline = true;
+          video.autoplay = idx === 0;
+          video.loop = true;
+          video.preload = "auto";
+          slide.appendChild(video);
+          videoElements[idx] = video;
+
+          slide.addEventListener("click", () => {
+            const currentSec = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+            openCornerPlayer(ad, currentSec);
+          });
+        } else {
+          const img = document.createElement("img");
+          img.src = ad.src;
+          img.alt = ad.title || "Publicidade";
+          img.loading = "eager";
+          img.decoding = "async";
+          slide.appendChild(img);
+          videoElements[idx] = null;
+
+          slide.addEventListener("click", () => {
+            if (ad.link) {
+              window.open(ad.link, "_blank", "noopener,noreferrer");
+            }
+          });
+        }
+
+        stageEl.appendChild(slide);
+        slideElements.push(slide);
+      });
+
+      syncActiveVideo();
+      scheduleNextSlide();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearTimer();
+        videoElements.forEach(v => v?.pause());
+      } else {
+        syncActiveVideo();
+        scheduleNextSlide();
+      }
     });
 
     pipCloseEl?.addEventListener("click", closeCornerPlayer);
 
-    renderCarousel();
+    buildCarousel();
   })();
 </script>
 
