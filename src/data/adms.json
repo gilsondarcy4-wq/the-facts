@@ -9,12 +9,13 @@
       "active": true
     },
     {
+      "id": "DeCor Colors",
       "title": "DeCor Colors",
       "type": "image",
       "src": "/media/IMG_3263.jpeg",
       "link": "https://decorpenha.com.br/loja-de-tintas/tinta-emborrachada-decor-colors-qual-escolher/",
       "previewSeconds": 10,
-      "active": false
+      "active": true
     }
   ]
 }
