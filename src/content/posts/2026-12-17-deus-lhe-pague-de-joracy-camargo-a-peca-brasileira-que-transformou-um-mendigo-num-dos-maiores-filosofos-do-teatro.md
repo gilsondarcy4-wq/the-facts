@@ -9,6 +9,11 @@ draft: false
 tags:
   - "Literatura "
 ogImage: ../../assets/images/IMG_3442.jpeg
+gallery:
+  - src: /media/IMG_3444.jpeg
+    caption: Peça Teatral
+  - src: /media/IMG_3443.jpeg
+    caption: "Peça teatral "
 description: >-
   Escrita em 1932 pelo dramaturgo brasileiro Joracy Camargo, Deus Lhe Pague é
   muito mais do que um dos maiores êxitos do teatro em língua portuguesa: é uma
