@@ -4,7 +4,7 @@ title: >-
   negro entra no Palais-Bourbon
 author: Redação The Facts
 pubDatetime: 2026-12-17T23:07:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Cultura
