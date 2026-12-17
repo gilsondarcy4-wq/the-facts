@@ -11,6 +11,7 @@ tags:
 ogImage: ../../assets/images/IMG_3579.jpeg
 videos:
   - src: /media/ScreenRecording_12-17-2026 23-35-20_1(1).mov
+    caption: satélite de radar de abertura sintética Taijing-6,
 description: >-
   A China colocou em órbita o satélite de radar de abertura sintética Taijing-6,
   equipado com uma antena dobrável em formato de "guarda-sol" com mais de 30
