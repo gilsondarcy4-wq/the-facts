@@ -4,7 +4,7 @@ title: >-
   anulação que abalou os EUA
 author: Redação The Facts
 pubDatetime: 2026-12-18T01:32:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Crime
