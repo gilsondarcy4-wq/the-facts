@@ -95,11 +95,25 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     <section
       id="tf-ad-slot"
       aria-label="Publicidade"
-      class="border-border mt-5 overflow-hidden border-t border-b"
+      class="mt-5 mb-2"
     >
-      <div class="tf-ad-frame" id="tf-ad-frame">
-        <span class="tf-ad-badge">PUBLICIDADE</span>
-        <div class="tf-ad-stage" id="tf-ad-stage"></div>
+      <div class="tf-ad-showcase">
+        <div class="tf-ad-topbar">
+          <div class="tf-ad-topbar-left">
+            <span class="tf-ad-pulse" aria-hidden="true"></span>
+            <span class="tf-ad-badge">PUBLICIDADE EM DESTAQUE</span>
+          </div>
+          <span class="tf-ad-hint" id="tf-ad-hint">Toque para ampliar</span>
+        </div>
+
+        <div class="tf-ad-frame" id="tf-ad-frame">
+          <div class="tf-ad-stage" id="tf-ad-stage"></div>
+          <div class="tf-ad-vignette" aria-hidden="true"></div>
+          <div class="tf-ad-caption" id="tf-ad-caption">
+            <span class="tf-ad-brand" id="tf-ad-brand">Publicidade</span>
+            <span class="tf-ad-action" id="tf-ad-action">Ver completo →</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -329,7 +343,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Visitar
+          Visitar site
         </a>
         <button
           type="button"
@@ -355,25 +369,87 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
 
   @media (prefers-reduced-motion: reduce) {
     #carousel-track,
-    .tf-ad-slide {
+    .tf-ad-slide,
+    .tf-ad-pulse {
       transition: none !important;
+      animation: none !important;
     }
+  }
+
+  .tf-ad-showcase {
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0d0f12;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .tf-ad-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    background: #14171c;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .tf-ad-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tf-ad-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+    animation: tfPulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes tfPulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(0.88);
+    }
+  }
+
+  .tf-ad-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f8fafc;
+  }
+
+  .tf-ad-hint {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(248, 250, 252, 0.68);
   }
 
   .tf-ad-frame {
     position: relative;
     width: 100%;
-    height: 84px;
+    height: 142px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #0c0c0c;
+    background: #090b0e;
+    cursor: pointer;
   }
 
   @media (min-width: 640px) {
     .tf-ad-frame {
-      height: 96px;
+      height: 168px;
     }
   }
 
@@ -392,16 +468,22 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.9s ease-in-out, visibility 0.9s ease-in-out;
-    cursor: pointer;
+    transition: opacity 1.2s ease-in-out, visibility 1.2s ease-in-out;
     will-change: opacity;
+    z-index: 0;
+  }
+
+  .tf-ad-slide.is-underlay {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
   }
 
   .tf-ad-slide.is-active {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    z-index: 1;
+    z-index: 2;
   }
 
   .tf-ad-slide img,
@@ -415,33 +497,78 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     object-position: center;
   }
 
-  .tf-ad-badge {
+  .tf-ad-vignette {
     position: absolute;
-    top: 5px;
-    left: 8px;
-    z-index: 3;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 3px;
-    background: rgba(0, 0, 0, 0.72);
-    color: #ffffff;
+    inset: 0;
+    z-index: 2;
     pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(9, 11, 14, 0.82) 0%,
+      rgba(9, 11, 14, 0.18) 48%,
+      rgba(9, 11, 14, 0.05) 100%
+    );
+  }
+
+  .tf-ad-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .tf-ad-brand {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .tf-ad-brand {
+      font-size: 16px;
+    }
+  }
+
+  .tf-ad-action {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 10px;
+    border-radius: 999px;
   }
 
   .tf-pip-player {
     position: fixed;
     right: 12px;
     bottom: 12px;
-    width: min(300px, calc(100vw - 24px));
+    width: min(400px, calc(100vw - 24px));
+    max-height: min(75dvh, calc(100vh - 24px));
     background: #111111;
     color: #ffffff;
     border: 1px solid #2e2e2e;
-    border-radius: 8px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
     z-index: 9999;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
 
@@ -454,36 +581,62 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 10px;
+    padding: 8px 12px;
     background: #1b1b1b;
-    font-size: 11px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .tf-pip-label {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .tf-pip-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    flex-shrink: 0;
   }
 
   .tf-pip-link {
     color: #93c5fd;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
+  }
+
+  .tf-pip-link:hover {
+    text-decoration: underline;
   }
 
   .tf-pip-close {
     border: 0;
     background: transparent;
     color: #ffffff;
-    font-size: 13px;
+    font-size: 14px;
     cursor: pointer;
-    padding: 0 2px;
+    padding: 0 4px;
+    line-height: 1;
   }
 
-  .tf-pip-body video {
+  .tf-pip-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .tf-pip-body video,
+  .tf-pip-body img {
     display: block;
     width: 100%;
-    max-height: 210px;
+    max-width: 100%;
+    max-height: calc(66dvh);
+    object-fit: contain;
     background: #000000;
   }
 </style>
@@ -492,6 +645,9 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
   (() => {
     const slotEl = document.getElementById("tf-ad-slot");
     const stageEl = document.getElementById("tf-ad-stage");
+    const brandEl = document.getElementById("tf-ad-brand");
+    const actionEl = document.getElementById("tf-ad-action");
+    const hintEl = document.getElementById("tf-ad-hint");
 
     const pipEl = document.getElementById("tf-pip-player");
     const pipTitleEl = document.getElementById("tf-pip-title");
@@ -520,6 +676,19 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     const slideElements = [];
     const videoElements = [];
 
+    function updateOverlay(ad) {
+      if (!ad) return;
+      if (brandEl) {
+        brandEl.textContent = ad.title || "Publicidade";
+      }
+      if (actionEl) {
+        actionEl.textContent = ad.type === "video" ? "Ver vídeo com som →" : "Ampliar anúncio →";
+      }
+      if (hintEl) {
+        hintEl.textContent = ad.link ? "Toque para abrir e visitar" : "Toque para ampliar";
+      }
+    }
+
     function clearTimer() {
       if (slideTimer) {
         clearTimeout(slideTimer);
@@ -527,9 +696,9 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       }
     }
 
-    function openCornerPlayer(ad, startAtTime = 0) {
+    function openCornerPlayer(ad) {
       clearTimer();
-      videoElements.forEach(v => v.pause());
+      videoElements.forEach(v => v?.pause());
 
       if (!pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
 
@@ -543,26 +712,33 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
         pipCtaEl.hidden = true;
       }
 
-      const fullVideo = document.createElement("video");
-      fullVideo.src = ad.src;
-      fullVideo.controls = true;
-      fullVideo.playsInline = true;
-      fullVideo.muted = false;
-      fullVideo.autoplay = true;
-      fullVideo.loop = false;
+      if (ad.type === "video") {
+        const fullVideo = document.createElement("video");
+        fullVideo.src = ad.src;
+        fullVideo.controls = true;
+        fullVideo.playsInline = true;
+        fullVideo.muted = false;
+        fullVideo.autoplay = true;
+        fullVideo.loop = false;
+        fullVideo.preload = "auto";
 
-      fullVideo.addEventListener("loadedmetadata", () => {
-        if (startAtTime > 0 && startAtTime < fullVideo.duration) {
-          fullVideo.currentTime = startAtTime;
-        }
-        fullVideo.play().catch(() => {});
-      });
+        fullVideo.addEventListener("loadedmetadata", () => {
+          fullVideo.currentTime = 0;
+          fullVideo.play().catch(() => {});
+        });
 
-      fullVideo.addEventListener("ended", () => {
-        closeCornerPlayer();
-      });
+        fullVideo.addEventListener("ended", () => {
+          closeCornerPlayer();
+        });
 
-      pipBodyEl.appendChild(fullVideo);
+        pipBodyEl.appendChild(fullVideo);
+      } else {
+        const fullImg = document.createElement("img");
+        fullImg.src = ad.src;
+        fullImg.alt = ad.title || "Publicidade";
+        pipBodyEl.appendChild(fullImg);
+      }
+
       pipEl.hidden = false;
     }
 
@@ -582,6 +758,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     function syncActiveVideo() {
       const pipIsOpen = Boolean(pipEl && !pipEl.hidden);
       videoElements.forEach((vid, idx) => {
+        if (!vid) return;
         if (idx === currentIndex && !pipIsOpen) {
           vid.play().catch(() => {});
         } else {
@@ -591,12 +768,25 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     }
 
     function setActiveSlide(nextIndex) {
+      const prevIndex = currentIndex;
       currentIndex = ((nextIndex % activeAds.length) + activeAds.length) % activeAds.length;
 
       slideElements.forEach((slide, idx) => {
-        slide.classList.toggle("is-active", idx === currentIndex);
+        slide.classList.remove("is-underlay", "is-active");
+        if (idx === prevIndex && prevIndex !== currentIndex) {
+          slide.classList.add("is-underlay");
+        }
+        if (idx === currentIndex) {
+          slide.classList.add("is-active");
+        }
       });
 
+      const nextVid = videoElements[currentIndex];
+      if (nextVid) {
+        nextVid.currentTime = 0;
+      }
+
+      updateOverlay(activeAds[currentIndex]);
       syncActiveVideo();
       scheduleNextSlide();
     }
@@ -635,8 +825,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
           videoElements[idx] = video;
 
           slide.addEventListener("click", () => {
-            const currentSec = Number.isFinite(video.currentTime) ? video.currentTime : 0;
-            openCornerPlayer(ad, currentSec);
+            openCornerPlayer(ad);
           });
         } else {
           const img = document.createElement("img");
@@ -648,9 +837,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
           videoElements[idx] = null;
 
           slide.addEventListener("click", () => {
-            if (ad.link) {
-              window.open(ad.link, "_blank", "noopener,noreferrer");
-            }
+            openCornerPlayer(ad);
           });
         }
 
@@ -658,6 +845,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
         slideElements.push(slide);
       });
 
+      updateOverlay(activeAds[0]);
       syncActiveVideo();
       scheduleNextSlide();
     }
