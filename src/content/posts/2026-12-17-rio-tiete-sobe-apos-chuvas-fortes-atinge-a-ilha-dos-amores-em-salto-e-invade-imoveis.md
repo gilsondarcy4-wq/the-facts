@@ -4,7 +4,7 @@ title: >-
   imóveis
 author: Redação The Facts
 pubDatetime: 2026-12-17T23:21:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Mundo
