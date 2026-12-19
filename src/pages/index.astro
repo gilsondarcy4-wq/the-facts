@@ -43,9 +43,10 @@ const carouselPosts = [...freshFeaturedPosts, ...fallbackFeaturedPosts].slice(
   MAX_FEATURED_ITEMS
 );
 const freshIds = new Set(freshFeaturedPosts.map(post => post.id));
+const featuredIds = new Set(carouselPosts.map(post => post.id));
 
 const recentPosts = sortedPosts
-  .filter(post => !post.data.featured)
+  .filter(post => !featuredIds.has(post.id))
   .slice(0, postsConfig.perIndex);
 
 const dateFormatter = new Intl.DateTimeFormat("pt-PT", {
@@ -54,27 +55,19 @@ const dateFormatter = new Intl.DateTimeFormat("pt-PT", {
   year: "numeric",
 });
 
-const tagMap = new Map<string, typeof sortedPosts>();
+const sectionSlugs = new Map<string, string>();
 for (const post of sortedPosts) {
-  const tags = post.data.tags ?? [];
-  for (const rawTag of tags) {
+  for (const rawTag of post.data.tags ?? []) {
     const cleanTag = rawTag.trim();
     if (!cleanTag) continue;
-    const current = tagMap.get(cleanTag) ?? [];
-    if (!current.some(item => item.id === post.id)) {
-      current.push(post);
-      tagMap.set(cleanTag, current);
-    }
+    const slug = slugifyStr(cleanTag);
+    if (!sectionSlugs.has(slug)) sectionSlugs.set(slug, cleanTag);
   }
 }
 
-const editorialSections = Array.from(tagMap.entries())
-  .map(([tag, items]) => ({
-    tag,
-    slug: slugifyStr(tag),
-    items: items.slice(0, 3),
-  }))
-  .slice(0, 4);
+const editorialSections = Array.from(sectionSlugs.entries())
+  .map(([slug, tag]) => ({ tag, slug }))
+  .slice(0, 8);
 
 const homePath = getRelativeLocaleUrl(locale, "");
 
@@ -83,20 +76,10 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
   return getRelativeLocaleUrl(locale, `posts/${rawSlug}`);
 };
 ---
-
 <Layout>
   <Header />
-  <main
-    id="main-content"
-    data-layout="index"
-    data-home-path={homePath}
-    class="app-layout my-1"
-  >
-    <section
-      id="tf-ad-slot"
-      aria-label="Publicidade"
-      class="mt-5 mb-2"
-    >
+  <main id="main-content" data-layout="index" data-home-path={homePath} class="app-layout my-1">
+    <section id="tf-ad-slot" aria-label="Publicidade" class="mt-5 mb-2">
       <div class="tf-ad-showcase">
         <div class="tf-ad-topbar">
           <div class="tf-ad-topbar-left">
@@ -105,7 +88,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
           </div>
           <span class="tf-ad-hint" id="tf-ad-hint">Toque para ampliar</span>
         </div>
-
         <div class="tf-ad-frame" id="tf-ad-frame">
           <div class="tf-ad-stage" id="tf-ad-stage"></div>
           <div class="tf-ad-vignette" aria-hidden="true"></div>
@@ -117,215 +99,97 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
       </div>
     </section>
 
-    {
-      carouselPosts.length > 0 && (
-        <section id="featured" class="pt-4 pb-4">
-          <div class="mb-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="bg-accent h-4 w-1.5 rounded-full" />
-              <h2 class="text-base font-extrabold tracking-wider uppercase sm:text-lg">
-                Em Destaque
-              </h2>
-            </div>
-            <span
-              id="carousel-count-badge"
-              class="bg-accent/15 text-accent rounded px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase"
-            >
-              Manchetes ({carouselPosts.length})
-            </span>
+    {carouselPosts.length > 0 && (
+      <section id="featured" class="pt-4 pb-4">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-accent h-4 w-1.5 rounded-full" />
+            <h2 class="text-base font-extrabold tracking-wider uppercase sm:text-lg">Em Destaque</h2>
           </div>
-
-          <div
-            id="headline-carousel"
-            class="border-accent/40 bg-muted/15 overflow-hidden rounded-xl border"
-            data-interval="5500"
-            data-max-days={MAX_FEATURED_DAYS}
-            data-min-fallback={MIN_FALLBACK_ITEMS}
-            aria-roledescription="carousel"
-            aria-label="Notícias em destaque"
-          >
-            <div
-              id="carousel-track"
-              class="flex items-center transition-transform duration-500 ease-out will-change-transform"
-            >
-              {
-                carouselPosts.map((post, index) => {
-                  const postUrl = getPostUrl(post);
-                  const imgSrc =
-                    typeof post.data.ogImage === "string"
-                      ? post.data.ogImage
-                      : post.data.ogImage?.src;
-                  const primaryTag = post.data.tags?.[0] ?? "Destaque";
-                  const pubDate = new Date(post.data.pubDatetime);
-                  const formattedDate = dateFormatter.format(pubDate);
-                  const isFallback = !freshIds.has(post.id);
-
-                  return (
-                    <article
-                      class="carousel-slide flex w-full shrink-0 flex-row items-center gap-3.5 p-3.5 sm:gap-5 sm:p-4"
-                      data-slide-index={index}
-                      data-pub-datetime={pubDate.toISOString()}
-                      data-fallback={isFallback ? "true" : "false"}
-                      aria-hidden={index === 0 ? "false" : "true"}
-                    >
-                      {
-                        imgSrc && (
-                          <a href={postUrl} class="block shrink-0 overflow-hidden rounded-lg">
-                            <img
-                              src={imgSrc}
-                              alt={post.data.title}
-                              class="h-24 w-28 object-cover transition-transform duration-500 hover:scale-[1.03] sm:h-28 sm:w-44"
-                              loading={index === 0 ? "eager" : "lazy"}
-                            />
-                          </a>
-                        )
-                      }
-
-                      <div class="min-w-0 flex-1 space-y-1">
-                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                          <span class="bg-accent/15 text-accent rounded px-1.5 py-0.5 font-bold tracking-wider uppercase">
-                            {primaryTag}
-                          </span>
-                          <span class="opacity-70">{formattedDate}</span>
-                        </div>
-
-                        <h3 class="line-clamp-2 font-serif text-base leading-snug font-bold sm:text-lg">
-                          <a href={postUrl} class="hover:text-accent transition-colors">
-                            {post.data.title}
-                          </a>
-                        </h3>
-
-                        <div class="pt-0.5">
-                          <a
-                            href={postUrl}
-                            class="text-accent inline-flex items-center gap-1 text-[11px] font-bold tracking-wider uppercase hover:underline"
-                          >
-                            <span>Ler notícia completa</span>
-                            <span aria-hidden="true">→</span>
-                          </a>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })
-              }
-            </div>
-
-            {
-              carouselPosts.length > 1 && (
-                <div
-                  id="carousel-controls"
-                  class="border-border/60 flex items-center justify-between gap-3 border-t px-3.5 py-2 sm:px-4"
-                >
-                  <div class="flex items-center gap-1.5" role="tablist" aria-label="Selecionar manchete">
-                    {
-                      carouselPosts.map((post, index) => (
-                        <button
-                          type="button"
-                          class:list={[
-                            "carousel-dot h-1.5 rounded-full transition-all",
-                            index === 0
-                              ? "bg-accent w-5"
-                              : "bg-foreground/25 hover:bg-foreground/50 w-1.5",
-                          ]}
-                          data-go-to={index}
-                          aria-label={`Ir para manchete ${index + 1}: ${post.data.title}`}
-                          aria-selected={index === 0 ? "true" : "false"}
-                        />
-                      ))
-                    }
+          <span id="carousel-count-badge" class="bg-accent/15 text-accent rounded px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase">
+            Manchetes ({carouselPosts.length})
+          </span>
+        </div>
+        <div id="headline-carousel" class="border-accent/40 bg-muted/15 overflow-hidden rounded-xl border" data-interval="5500" data-max-days={MAX_FEATURED_DAYS} data-min-fallback={MIN_FALLBACK_ITEMS} aria-roledescription="carousel" aria-label="Notícias em destaque">
+          <div id="carousel-track" class="flex items-center transition-transform duration-500 ease-out will-change-transform">
+            {carouselPosts.map((post, index) => {
+              const postUrl = getPostUrl(post);
+              const imgSrc = typeof post.data.ogImage === "string" ? post.data.ogImage : post.data.ogImage?.src;
+              const primaryTag = post.data.tags?.[0] ?? "Destaque";
+              const pubDate = new Date(post.data.pubDatetime);
+              const formattedDate = dateFormatter.format(pubDate);
+              const isFallback = !freshIds.has(post.id);
+              return (
+                <article class="carousel-slide flex w-full shrink-0 flex-row items-center gap-3.5 p-3.5 sm:gap-5 sm:p-4" data-slide-index={index} data-pub-datetime={pubDate.toISOString()} data-fallback={isFallback ? "true" : "false"} aria-hidden={index === 0 ? "false" : "true"}>
+                  {imgSrc && (
+                    <a href={postUrl} class="block shrink-0 overflow-hidden rounded-lg">
+                      <img src={imgSrc} alt={post.data.title} class="h-24 w-28 object-cover transition-transform duration-500 hover:scale-[1.03] sm:h-28 sm:w-44" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+                    </a>
+                  )}
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span class="bg-accent/15 text-accent rounded px-1.5 py-0.5 font-bold tracking-wider uppercase">{primaryTag}</span>
+                      <span class="opacity-70">{formattedDate}</span>
+                    </div>
+                    <h3 class="line-clamp-2 font-serif text-base leading-snug font-bold sm:text-lg">
+                      <a href={postUrl} class="hover:text-accent transition-colors">{post.data.title}</a>
+                    </h3>
+                    <div class="pt-0.5">
+                      <a href={postUrl} class="text-accent inline-flex items-center gap-1 text-[11px] font-bold tracking-wider uppercase hover:underline">
+                        <span>Ler notícia completa</span><span aria-hidden="true">→</span>
+                      </a>
+                    </div>
                   </div>
-
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      id="carousel-prev"
-                      class="border-border hover:border-accent rounded border px-2 py-0.5 text-xs font-bold uppercase transition"
-                      aria-label="Manchete anterior"
-                    >
-                      ←
-                    </button>
-                    <button
-                      type="button"
-                      id="carousel-next"
-                      class="border-border hover:border-accent rounded border px-2 py-0.5 text-xs font-bold uppercase transition"
-                      aria-label="Próxima manchete"
-                    >
-                      →
-                    </button>
-                  </div>
-                </div>
-              )
-            }
+                </article>
+              );
+            })}
           </div>
-        </section>
-      )
-    }
-
-    {
-      recentPosts.length > 0 && (
-        <section
-          id="recent-posts"
-          class:list={[
-            "pt-6 pb-6",
-            { "border-border border-t": carouselPosts.length > 0 },
-          ]}
-        >
-          <div class="mb-3 flex items-center gap-2.5">
-            <span class="bg-accent h-5 w-1.5 rounded-full" />
-            <h2 class="text-lg font-extrabold tracking-wider uppercase sm:text-xl">
-              Últimas Notícias
-            </h2>
-          </div>
-          <ul>
-            {recentPosts.map(data => (
-              <Card hideDescription variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      editorialSections.length > 0 && (
-        <section
-          id="editorial-sections"
-          class="border-border space-y-8 border-t pt-6 pb-4"
-        >
-          {
-            editorialSections.map(section => (
-              <div class="space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5">
-                    <span class="bg-accent h-5 w-1.5 rounded-full" />
-                    <h2 class="text-lg font-extrabold tracking-wider uppercase sm:text-xl">
-                      {section.tag}
-                    </h2>
-                  </div>
-                  <a
-                    href={getRelativeLocaleUrl(locale, `tags/${section.slug}`)}
-                    class="text-accent text-xs font-bold tracking-wider uppercase hover:underline"
-                  >
-                    Ver secção →
-                  </a>
-                </div>
-                <ul>
-                  {section.items.map(data => (
-                    <Card hideDescription variant="h3" {...data} />
-                  ))}
-                </ul>
+          {carouselPosts.length > 1 && (
+            <div id="carousel-controls" class="border-border/60 flex items-center justify-between gap-3 border-t px-3.5 py-2 sm:px-4">
+              <div class="flex items-center gap-1.5" role="tablist" aria-label="Selecionar manchete">
+                {carouselPosts.map((post, index) => (
+                  <button type="button" class:list={["carousel-dot h-1.5 rounded-full transition-all", index === 0 ? "bg-accent w-5" : "bg-foreground/25 hover:bg-foreground/50 w-1.5"]} data-go-to={index} aria-label={`Ir para manchete ${index + 1}: ${post.data.title}`} aria-selected={index === 0 ? "true" : "false"} />
+                ))}
               </div>
-            ))
-          }
-        </section>
-      )
-    }
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="carousel-prev" class="border-border hover:border-accent rounded border px-2 py-0.5 text-xs font-bold uppercase transition" aria-label="Manchete anterior">←</button>
+                <button type="button" id="carousel-next" class="border-border hover:border-accent rounded border px-2 py-0.5 text-xs font-bold uppercase transition" aria-label="Próxima manchete">→</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+
+    {recentPosts.length > 0 && (
+      <section id="recent-posts" class:list={["pt-6 pb-6", { "border-border border-t": carouselPosts.length > 0 }]}>
+        <div class="mb-3 flex items-center gap-2.5">
+          <span class="bg-accent h-5 w-1.5 rounded-full" />
+          <h2 class="text-lg font-extrabold tracking-wider uppercase sm:text-xl">Últimas Notícias</h2>
+        </div>
+        <ul>{recentPosts.map(data => <Card hideDescription variant="h3" {...data} />)}</ul>
+      </section>
+    )}
+
+    {editorialSections.length > 0 && (
+      <section id="editorial-sections" class="border-border border-t pt-6 pb-4">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-accent h-5 w-1.5 rounded-full" />
+            <h2 class="text-lg font-extrabold tracking-wider uppercase sm:text-xl">Secções</h2>
+          </div>
+          <a href={getRelativeLocaleUrl(locale, "tags")} class="text-accent text-xs font-bold tracking-wider uppercase hover:underline">Ver todas →</a>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {editorialSections.map(section => (
+            <a href={getRelativeLocaleUrl(locale, `tags/${section.slug}`)} class="border-border bg-muted/15 hover:border-accent hover:text-accent rounded-lg border px-3.5 py-2 text-xs font-bold tracking-wider uppercase transition">{section.tag} →</a>
+          ))}
+        </div>
+      </section>
+    )}
 
     <div class="my-8 text-center">
-      <LinkButton
-        href={getRelativeLocaleUrl(locale, "posts")}
-        class="border-border hover:border-accent inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-bold tracking-wide uppercase transition"
-      >
+      <LinkButton href={getRelativeLocaleUrl(locale, "posts")} class="border-border hover:border-accent inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-bold tracking-wide uppercase transition">
         <span>Ver todas as notícias</span>
         <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
       </LinkButton>
@@ -336,311 +200,45 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     <div class="tf-pip-header">
       <span class="tf-pip-label" id="tf-pip-title">Publicidade</span>
       <div class="tf-pip-actions">
-        <a
-          class="tf-pip-link"
-          id="tf-pip-cta"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Visitar site
-        </a>
-        <button
-          type="button"
-          class="tf-pip-close"
-          id="tf-pip-close"
-          aria-label="Fechar reprodução"
-        >
-          ✕
-        </button>
+        <a class="tf-pip-link" id="tf-pip-cta" href="#" target="_blank" rel="noopener noreferrer">Visitar site</a>
+        <button type="button" class="tf-pip-close" id="tf-pip-close" aria-label="Fechar reprodução">✕</button>
       </div>
     </div>
     <div class="tf-pip-body" id="tf-pip-body"></div>
   </aside>
-
   <Footer />
 </Layout>
-
 <style>
-  :global(#recent-posts p),
-  :global(#editorial-sections p) {
-    display: none !important;
-  }
-
+  :global(#recent-posts p), :global(#editorial-sections p) { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
-    #carousel-track,
-    .tf-ad-slide,
-    .tf-ad-pulse {
-      transition: none !important;
-      animation: none !important;
-    }
+    #carousel-track, .tf-ad-slide, .tf-ad-pulse { transition: none !important; animation: none !important; }
   }
-
-  .tf-ad-showcase {
-    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-    border-radius: 12px;
-    overflow: hidden;
-    background: #0d0f12;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  }
-
-  .tf-ad-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 7px 12px;
-    background: #14171c;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .tf-ad-topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .tf-ad-pulse {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #f59e0b;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
-    animation: tfPulse 2.2s ease-in-out infinite;
-  }
-
-  @keyframes tfPulse {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.55;
-      transform: scale(0.88);
-    }
-  }
-
-  .tf-ad-badge {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #f8fafc;
-  }
-
-  .tf-ad-hint {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: rgba(248, 250, 252, 0.68);
-  }
-
-  .tf-ad-frame {
-    position: relative;
-    width: 100%;
-    height: 142px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #090b0e;
-    cursor: pointer;
-  }
-
-  @media (min-width: 640px) {
-    .tf-ad-frame {
-      height: 168px;
-    }
-  }
-
-  .tf-ad-stage {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .tf-ad-slide {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 1.2s ease-in-out, visibility 1.2s ease-in-out;
-    will-change: opacity;
-    z-index: 0;
-  }
-
-  .tf-ad-slide.is-underlay {
-    opacity: 1;
-    visibility: visible;
-    z-index: 1;
-  }
-
-  .tf-ad-slide.is-active {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    z-index: 2;
-  }
-
-  .tf-ad-slide img,
-  .tf-ad-slide video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  .tf-ad-vignette {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(
-      to top,
-      rgba(9, 11, 14, 0.82) 0%,
-      rgba(9, 11, 14, 0.18) 48%,
-      rgba(9, 11, 14, 0.05) 100%
-    );
-  }
-
-  .tf-ad-caption {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 3;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    pointer-events: none;
-  }
-
-  .tf-ad-brand {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    color: #ffffff;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  @media (min-width: 640px) {
-    .tf-ad-brand {
-      font-size: 16px;
-    }
-  }
-
-  .tf-ad-action {
-    flex-shrink: 0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
-
-  .tf-pip-player {
-    position: fixed;
-    right: 12px;
-    bottom: 12px;
-    width: min(400px, calc(100vw - 24px));
-    max-height: min(75dvh, calc(100vh - 24px));
-    background: #111111;
-    color: #ffffff;
-    border: 1px solid #2e2e2e;
-    border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .tf-pip-player[hidden] {
-    display: none;
-  }
-
-  .tf-pip-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
-    background: #1b1b1b;
-    font-size: 12px;
-    flex-shrink: 0;
-  }
-
-  .tf-pip-label {
-    font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .tf-pip-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-  }
-
-  .tf-pip-link {
-    color: #93c5fd;
-    text-decoration: none;
-    font-weight: 700;
-  }
-
-  .tf-pip-link:hover {
-    text-decoration: underline;
-  }
-
-  .tf-pip-close {
-    border: 0;
-    background: transparent;
-    color: #ffffff;
-    font-size: 14px;
-    cursor: pointer;
-    padding: 0 4px;
-    line-height: 1;
-  }
-
-  .tf-pip-body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000000;
-    overflow: hidden;
-    width: 100%;
-  }
-
-  .tf-pip-body video,
-  .tf-pip-body img {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    max-height: calc(66dvh);
-    object-fit: contain;
-    background: #000000;
-  }
+  .tf-ad-showcase { border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 12px; overflow: hidden; background: #0d0f12; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); }
+  .tf-ad-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 12px; background: #14171c; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  .tf-ad-topbar-left { display: flex; align-items: center; gap: 7px; }
+  .tf-ad-pulse { width: 7px; height: 7px; border-radius: 999px; background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.75); animation: tfPulse 2.2s ease-in-out infinite; }
+  @keyframes tfPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.88); } }
+  .tf-ad-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #f8fafc; }
+  .tf-ad-hint { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: rgba(248, 250, 252, 0.68); }
+  .tf-ad-frame { position: relative; width: 100%; height: 142px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #090b0e; cursor: pointer; }
+  @media (min-width: 640px) { .tf-ad-frame { height: 168px; } }
+  .tf-ad-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .tf-ad-slide { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1.2s ease-in-out, visibility 1.2s ease-in-out; will-change: opacity; z-index: 0; }
+  .tf-ad-slide.is-underlay { opacity: 1; visibility: visible; z-index: 1; }
+  .tf-ad-slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
+  .tf-ad-slide img, .tf-ad-slide video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .tf-ad-vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to top, rgba(9, 11, 14, 0.82) 0%, rgba(9, 11, 14, 0.18) 48%, rgba(9, 11, 14, 0.05) 100%); }
+  .tf-ad-caption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+  .tf-ad-brand { font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: 700; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tf-ad-action { flex-shrink: 0; font-size: 11px; font-weight: 700; color: #ffffff; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24); padding: 4px 10px; border-radius: 999px; }
+  .tf-pip-player { position: fixed; right: 12px; bottom: 12px; width: min(400px, calc(100vw - 24px)); max-height: min(75dvh, calc(100vh - 24px)); background: #111111; color: #ffffff; border: 1px solid #2e2e2e; border-radius: 12px; z-index: 9999; display: flex; flex-direction: column; overflow: hidden; }
+  .tf-pip-player[hidden] { display: none; }
+  .tf-pip-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #1b1b1b; font-size: 12px; }
+  .tf-pip-actions { display: flex; align-items: center; gap: 10px; }
+  .tf-pip-link { color: #93c5fd; text-decoration: none; font-weight: 700; }
+  .tf-pip-close { border: 0; background: transparent; color: #ffffff; font-size: 14px; cursor: pointer; }
+  .tf-pip-body video, .tf-pip-body img { display: block; width: 100%; max-height: 66dvh; object-fit: contain; background: #000000; }
 </style>
-
 <script is:inline define:vars={{ initialAds }}>
   (() => {
     const slotEl = document.getElementById("tf-ad-slot");
@@ -648,221 +246,135 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     const brandEl = document.getElementById("tf-ad-brand");
     const actionEl = document.getElementById("tf-ad-action");
     const hintEl = document.getElementById("tf-ad-hint");
-
     const pipEl = document.getElementById("tf-pip-player");
     const pipTitleEl = document.getElementById("tf-pip-title");
     const pipBodyEl = document.getElementById("tf-pip-body");
     const pipCtaEl = document.getElementById("tf-pip-cta");
     const pipCloseEl = document.getElementById("tf-pip-close");
-
     if (!slotEl || !stageEl) return;
 
-    const rawAds = Array.isArray(initialAds)
-      ? initialAds
-      : Array.isArray(initialAds?.ads)
-        ? initialAds.ads
-        : [];
-
+    const rawAds = Array.isArray(initialAds) ? initialAds : Array.isArray(initialAds?.ads) ? initialAds.ads : [];
     const activeAds = rawAds.filter(a => a && a.active && a.src);
-    if (!activeAds.length) {
-      slotEl.style.display = "none";
-      return;
-    }
-
+    if (!activeAds.length) { slotEl.style.display = "none"; return; }
     slotEl.style.display = "";
 
-    let currentIndex = 0;
-    let slideTimer = null;
-    const slideElements = [];
-    const videoElements = [];
+    let currentIndex = 0, slideTimer = null;
+    const slideElements = [], videoElements = [];
 
-    function updateOverlay(ad) {
+    const updateOverlay = ad => {
       if (!ad) return;
-      if (brandEl) {
-        brandEl.textContent = ad.title || "Publicidade";
-      }
-      if (actionEl) {
-        actionEl.textContent = ad.type === "video" ? "Ver vídeo com som →" : "Ampliar anúncio →";
-      }
-      if (hintEl) {
-        hintEl.textContent = ad.link ? "Toque para abrir e visitar" : "Toque para ampliar";
-      }
-    }
+      if (brandEl) brandEl.textContent = ad.title || "Publicidade";
+      if (actionEl) actionEl.textContent = ad.type === "video" ? "Ver vídeo com som →" : "Ampliar anúncio →";
+      if (hintEl) hintEl.textContent = ad.link ? "Toque para abrir e visitar" : "Toque para ampliar";
+    };
 
-    function clearTimer() {
-      if (slideTimer) {
-        clearTimeout(slideTimer);
-        slideTimer = null;
-      }
-    }
+    const clearTimer = () => { if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; } };
 
-    function openCornerPlayer(ad) {
+    const openCornerPlayer = ad => {
       clearTimer();
       videoElements.forEach(v => v?.pause());
-
       if (!pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
-
       pipTitleEl.textContent = ad.title || "Publicidade";
       pipBodyEl.innerHTML = "";
-
-      if (ad.link) {
-        pipCtaEl.href = ad.link;
-        pipCtaEl.hidden = false;
-      } else {
-        pipCtaEl.hidden = true;
-      }
-
+      if (ad.link) { pipCtaEl.href = ad.link; pipCtaEl.hidden = false; } else { pipCtaEl.hidden = true; }
       if (ad.type === "video") {
         const fullVideo = document.createElement("video");
-        fullVideo.src = ad.src;
-        fullVideo.controls = true;
-        fullVideo.playsInline = true;
-        fullVideo.muted = false;
-        fullVideo.autoplay = true;
-        fullVideo.loop = false;
-        fullVideo.preload = "auto";
-
-        fullVideo.addEventListener("loadedmetadata", () => {
-          fullVideo.currentTime = 0;
-          fullVideo.play().catch(() => {});
-        });
-
-        fullVideo.addEventListener("ended", () => {
-          closeCornerPlayer();
-        });
-
+        fullVideo.src = ad.src; fullVideo.controls = true; fullVideo.playsInline = true; fullVideo.autoplay = true; fullVideo.preload = "metadata";
+        fullVideo.addEventListener("ended", closeCornerPlayer);
         pipBodyEl.appendChild(fullVideo);
       } else {
         const fullImg = document.createElement("img");
-        fullImg.src = ad.src;
-        fullImg.alt = ad.title || "Publicidade";
+        fullImg.src = ad.src; fullImg.alt = ad.title || "Publicidade";
         pipBodyEl.appendChild(fullImg);
       }
-
       pipEl.hidden = false;
-    }
+    };
 
-    function closeCornerPlayer() {
+    const closeCornerPlayer = () => {
       if (!pipEl || !pipBodyEl) return;
       const vid = pipBodyEl.querySelector("video");
-      if (vid) {
-        vid.pause();
-        vid.src = "";
-      }
+      if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
       pipBodyEl.innerHTML = "";
       pipEl.hidden = true;
-      syncActiveVideo();
+      syncActiveVideo(true);
       scheduleNextSlide();
-    }
+    };
 
-    function syncActiveVideo() {
+    const syncActiveVideo = (forceReload = false) => {
       const pipIsOpen = Boolean(pipEl && !pipEl.hidden);
       videoElements.forEach((vid, idx) => {
         if (!vid) return;
         if (idx === currentIndex && !pipIsOpen) {
+          if (forceReload || vid.readyState < 2 || vid.networkState === 3) { vid.preload = "metadata"; vid.load(); }
           vid.play().catch(() => {});
-        } else {
-          vid.pause();
-        }
+        } else { vid.pause(); }
       });
-    }
+    };
 
-    function setActiveSlide(nextIndex) {
+    const setActiveSlide = nextIndex => {
       const prevIndex = currentIndex;
       currentIndex = ((nextIndex % activeAds.length) + activeAds.length) % activeAds.length;
-
       slideElements.forEach((slide, idx) => {
         slide.classList.remove("is-underlay", "is-active");
-        if (idx === prevIndex && prevIndex !== currentIndex) {
-          slide.classList.add("is-underlay");
-        }
-        if (idx === currentIndex) {
-          slide.classList.add("is-active");
-        }
+        if (idx === prevIndex && prevIndex !== currentIndex) slide.classList.add("is-underlay");
+        if (idx === currentIndex) slide.classList.add("is-active");
       });
-
-      const nextVid = videoElements[currentIndex];
-      if (nextVid) {
-        nextVid.currentTime = 0;
-      }
-
+      if (videoElements[currentIndex]) { try { videoElements[currentIndex].currentTime = 0; } catch {} }
       updateOverlay(activeAds[currentIndex]);
-      syncActiveVideo();
+      syncActiveVideo(false);
       scheduleNextSlide();
-    }
+    };
 
-    function scheduleNextSlide() {
+    const scheduleNextSlide = () => {
       clearTimer();
       if ((pipEl && !pipEl.hidden) || activeAds.length <= 1) return;
+      const durationMs = Math.max(2, Number(activeAds[currentIndex]?.previewSeconds || 10)) * 1000;
+      slideTimer = window.setTimeout(() => setActiveSlide(currentIndex + 1), durationMs);
+    };
 
-      const currentAd = activeAds[currentIndex];
-      const durationMs = Math.max(2, Number(currentAd?.previewSeconds || 10)) * 1000;
-
-      slideTimer = window.setTimeout(() => {
-        setActiveSlide(currentIndex + 1);
-      }, durationMs);
-    }
-
-    function buildCarousel() {
-      stageEl.innerHTML = "";
-      slideElements.length = 0;
-      videoElements.length = 0;
-
+    const buildCarousel = () => {
+      if (slideElements.length === activeAds.length && slideElements.length > 0) {
+        updateOverlay(activeAds[currentIndex]); syncActiveVideo(true); scheduleNextSlide(); return;
+      }
+      stageEl.innerHTML = ""; slideElements.length = 0; videoElements.length = 0;
       activeAds.forEach((ad, idx) => {
         const slide = document.createElement("div");
         slide.className = "tf-ad-slide" + (idx === 0 ? " is-active" : "");
-
         if (ad.type === "video") {
           const video = document.createElement("video");
-          video.src = ad.src;
-          video.muted = true;
-          video.defaultMuted = true;
-          video.playsInline = true;
-          video.autoplay = idx === 0;
-          video.loop = true;
-          video.preload = "auto";
-          slide.appendChild(video);
-          videoElements[idx] = video;
-
-          slide.addEventListener("click", () => {
-            openCornerPlayer(ad);
-          });
+          video.src = ad.src; video.muted = true; video.defaultMuted = true; video.playsInline = true; video.autoplay = idx === 0; video.loop = true; video.preload = idx === 0 ? "metadata" : "none";
+          slide.appendChild(video); videoElements[idx] = video;
         } else {
           const img = document.createElement("img");
-          img.src = ad.src;
-          img.alt = ad.title || "Publicidade";
-          img.loading = "eager";
-          img.decoding = "async";
-          slide.appendChild(img);
-          videoElements[idx] = null;
-
-          slide.addEventListener("click", () => {
-            openCornerPlayer(ad);
-          });
+          img.src = ad.src; img.alt = ad.title || "Publicidade"; img.loading = idx === 0 ? "eager" : "lazy"; img.decoding = "async";
+          slide.appendChild(img); videoElements[idx] = null;
         }
-
-        stageEl.appendChild(slide);
-        slideElements.push(slide);
+        slide.addEventListener("click", () => openCornerPlayer(ad));
+        stageEl.appendChild(slide); slideElements.push(slide);
       });
+      updateOverlay(activeAds[0]); syncActiveVideo(true); scheduleNextSlide();
+    };
 
-      updateOverlay(activeAds[0]);
-      syncActiveVideo();
-      scheduleNextSlide();
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        clearTimer();
-        videoElements.forEach(v => v?.pause());
-      } else {
-        syncActiveVideo();
-        scheduleNextSlide();
-      }
-    });
-
+    const resumeCarousel = () => { if (!document.hidden) { syncActiveVideo(true); scheduleNextSlide(); } };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { clearTimer(); videoElements.forEach(v => v?.pause()); } else resumeCarousel(); });
+    window.addEventListener("pagehide", () => { clearTimer(); videoElements.forEach(v => v?.pause()); });
+    window.addEventListener("pageshow", resumeCarousel);
+    document.addEventListener("astro:page-load", buildCarousel);
     pipCloseEl?.addEventListener("click", closeCornerPlayer);
-
     buildCarousel();
+  })();
+
+  (() => {
+    const SEL = "article video, main .prose video, #article video";
+    const prep = () => document.querySelectorAll(SEL).forEach(v => { v.setAttribute("preload", "metadata"); v.setAttribute("playsinline", ""); v.style.backgroundColor ||= "#0b0d10"; });
+    const pauseAll = () => document.querySelectorAll(SEL).forEach(v => { try { v.pause(); } catch {} });
+    const recover = () => document.querySelectorAll(SEL).forEach(v => { if (v.readyState === 0 && v.currentSrc) { try { v.load(); } catch {} } });
+    document.addEventListener("visibilitychange", () => document.hidden ? pauseAll() : recover());
+    window.addEventListener("pagehide", pauseAll);
+    window.addEventListener("pageshow", recover);
+    document.addEventListener("astro:before-swap", pauseAll);
+    document.addEventListener("astro:page-load", () => { prep(); recover(); });
+    prep();
   })();
 </script>
 
@@ -871,157 +383,31 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) => {
     const carousel = document.querySelector<HTMLElement>("#headline-carousel");
     const track = document.querySelector<HTMLElement>("#carousel-track");
     if (!carousel || !track || carousel.dataset.initialized === "true") return;
-
-    const maxDays = Number(carousel.dataset.maxDays) || 3;
-    const minFallback = Number(carousel.dataset.minFallback) || 4;
-    const maxAgeMs = maxDays * 24 * 60 * 60 * 1000;
-    const nowMs = Date.now();
-
-    const allSlides = Array.from(
-      track.querySelectorAll<HTMLElement>(".carousel-slide")
-    );
-    const allDots = Array.from(
-      carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")
-    );
-
-    const freshSlides = allSlides.filter(slide => {
-      const pubMs = Date.parse(slide.dataset.pubDatetime || "");
-      return !Number.isNaN(pubMs) && nowMs - pubMs <= maxAgeMs;
-    });
-
-    const fallbackSlides =
-      freshSlides.length < minFallback
-        ? allSlides
-            .filter(slide => !freshSlides.includes(slide))
-            .slice(0, minFallback - freshSlides.length)
-        : [];
-
-    const activeSlides = [...freshSlides, ...fallbackSlides];
-    const activeSet = new Set(activeSlides);
-
-    allSlides.forEach((slide, idx) => {
-      const keep = activeSet.has(slide);
-      slide.classList.toggle("hidden", !keep);
-      if (!keep) {
-        slide.remove();
-      }
-      if (allDots[idx] && !keep) {
-        allDots[idx].remove();
-      }
-    });
-
-    const slides = Array.from(
-      track.querySelectorAll<HTMLElement>(".carousel-slide")
-    );
-    const dots = Array.from(
-      carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")
-    );
-    const badge = document.querySelector<HTMLElement>("#carousel-count-badge");
-    const controls = carousel.querySelector<HTMLElement>("#carousel-controls");
+    const slides = Array.from(track.querySelectorAll<HTMLElement>(".carousel-slide"));
+    const dots = Array.from(carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot"));
     const prevBtn = carousel.querySelector<HTMLButtonElement>("#carousel-prev");
     const nextBtn = carousel.querySelector<HTMLButtonElement>("#carousel-next");
-
-    if (badge) {
-      badge.textContent = `Manchetes (${slides.length})`;
-    }
-
-    if (slides.length <= 1) {
-      controls?.classList.add("hidden");
-      return;
-    }
-
+    if (slides.length <= 1) return;
     carousel.dataset.initialized = "true";
-
-    const intervalMs = Number(carousel.dataset.interval) || 5500;
-    let currentIndex = 0;
-    let paused = false;
-    let timerId: number | undefined;
-
-    const goToSlide = (targetIndex: number) => {
-      currentIndex =
-        ((targetIndex % slides.length) + slides.length) % slides.length;
+    let currentIndex = 0, paused = false;
+    const goToSlide = (target: number) => {
+      currentIndex = ((target % slides.length) + slides.length) % slides.length;
       track.style.transform = `translateX(-${currentIndex * 100}%)`;
-
-      slides.forEach((slide, idx) => {
-        slide.setAttribute("aria-hidden", idx === currentIndex ? "false" : "true");
-      });
-
-      dots.forEach((dot, idx) => {
-        const isCurrent = idx === currentIndex;
-        dot.setAttribute("aria-selected", isCurrent ? "true" : "false");
-        dot.classList.toggle("bg-accent", isCurrent);
-        dot.classList.toggle("w-6", isCurrent);
-        dot.classList.toggle("bg-foreground/25", !isCurrent);
-        dot.classList.toggle("w-2", !isCurrent);
-      });
+      slides.forEach((s, i) => s.setAttribute("aria-hidden", i === currentIndex ? "false" : "true"));
+      dots.forEach((d, i) => { d.setAttribute("aria-selected", i === currentIndex ? "true" : "false"); d.classList.toggle("bg-accent", i === currentIndex); d.classList.toggle("w-5", i === currentIndex); });
     };
-
-    const startTimer = () => {
-      stopTimer();
-      timerId = window.setInterval(() => {
-        if (!paused && !document.hidden) {
-          goToSlide(currentIndex + 1);
-        }
-      }, intervalMs);
-    };
-
-    const stopTimer = () => {
-      if (timerId !== undefined) {
-        window.clearInterval(timerId);
-        timerId = undefined;
-      }
-    };
-
-    nextBtn?.addEventListener("click", () => {
-      goToSlide(currentIndex + 1);
-      startTimer();
-    });
-
-    prevBtn?.addEventListener("click", () => {
-      goToSlide(currentIndex - 1);
-      startTimer();
-    });
-
-    dots.forEach((dot, idx) => {
-      dot.addEventListener("click", () => {
-        goToSlide(idx);
-        startTimer();
-      });
-    });
-
-    carousel.addEventListener("mouseenter", () => {
-      paused = true;
-    });
-    carousel.addEventListener("mouseleave", () => {
-      paused = false;
-    });
-    carousel.addEventListener(
-      "touchstart",
-      () => {
-        paused = true;
-      },
-      { passive: true }
-    );
-    carousel.addEventListener("touchend", () => {
-      window.setTimeout(() => {
-        paused = false;
-      }, 2500);
-    });
-
-    startTimer();
+    const timer = window.setInterval(() => { if (!paused && !document.hidden) goToSlide(currentIndex + 1); }, Number(carousel.dataset.interval) || 5500);
+    nextBtn?.addEventListener("click", () => goToSlide(currentIndex + 1));
+    prevBtn?.addEventListener("click", () => goToSlide(currentIndex - 1));
+    dots.forEach((d, i) => d.addEventListener("click", () => goToSlide(i)));
+    carousel.addEventListener("mouseenter", () => (paused = true));
+    carousel.addEventListener("mouseleave", () => (paused = false));
+    window.addEventListener("pagehide", () => window.clearInterval(timer), { once: true });
   }
-
   document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset;
-    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-    if (indexLayout?.layout) {
-      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
-    }
+    const layout = (document.querySelector("#main-content") as HTMLElement)?.dataset;
+    if (layout?.layout) sessionStorage.setItem("backUrl", layout.homePath ?? "/");
     initHeadlineCarousel();
   });
-
-  if (document.readyState === "complete" || document.readyState === "interactive") {
-    initHeadlineCarousel();
-  }
+  if (document.readyState !== "loading") initHeadlineCarousel();
 </script>
