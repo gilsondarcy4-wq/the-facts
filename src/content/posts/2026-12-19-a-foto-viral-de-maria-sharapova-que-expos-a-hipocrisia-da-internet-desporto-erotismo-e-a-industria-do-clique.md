@@ -14,6 +14,8 @@ gallery:
     caption: Maria Sharapova
   - src: /media/IMG_3712.jpeg
     caption: Maria Sharapova
+  - src: /media/IMG_3713.jpeg
+    caption: Maria Sharapova
 description: >-
   Uma fotografia antiga de Maria Sharapova — captada num treino em relva com
   calças brancas de corte justo e o pé apoiado junto à rede — continua a
