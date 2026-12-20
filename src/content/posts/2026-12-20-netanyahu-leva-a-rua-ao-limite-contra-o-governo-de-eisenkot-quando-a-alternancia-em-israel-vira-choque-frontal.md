@@ -9,8 +9,6 @@ draft: false
 tags:
   - "Política "
 ogImage: ../../assets/images/IMG_3831.jpeg
-videos:
-  - caption: Reportagem - CNN
 description: >-
   Recém-afastado do poder após a tomada de posse do executivo de Gadi Eisenkot
   (em 10 de dezembro de 2026), Benjamin Netanyahu transformou a oposição num
