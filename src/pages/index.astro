@@ -290,12 +290,39 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
     };
 
+    const resetPipVideo = () => {
+      if (!pipBodyEl) return;
+      const oldVid = pipBodyEl.querySelector("video");
+      if (oldVid) {
+        try {
+          oldVid.pause();
+          oldVid.removeAttribute("src");
+          oldVid.load();
+          oldVid.remove();
+        } catch {}
+      }
+      pipBodyEl.innerHTML = "";
+    };
+
+    const closeCornerPlayer = () => {
+      if (!pipEl) return;
+      resetPipVideo();
+      pipEl.hidden = true;
+      scheduleNextSlide();
+    };
+
     const openCornerPlayer = ad => {
       clearTimer();
       if (!pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
       pipTitleEl.textContent = ad.title || "Publicidade";
-      pipBodyEl.innerHTML = "";
-      if (ad.link) { pipCtaEl.href = ad.link; pipCtaEl.hidden = false; } else { pipCtaEl.hidden = true; }
+      resetPipVideo();
+
+      if (ad.link) {
+        pipCtaEl.href = ad.link;
+        pipCtaEl.hidden = false;
+      } else {
+        pipCtaEl.hidden = true;
+      }
 
       if (ad.type === "video") {
         const fullVideo = document.createElement("video");
@@ -303,30 +330,22 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
         fullVideo.poster = getCoverSrc(ad);
         fullVideo.controls = true;
         fullVideo.playsInline = true;
-        fullVideo.muted = false;
-        fullVideo.autoplay = true;
+        fullVideo.setAttribute("webkit-playsinline", "");
         fullVideo.preload = "metadata";
-        fullVideo.addEventListener("canplay", () => { fullVideo.play().catch(() => {}); }, { once: true });
-        fullVideo.addEventListener("ended", closeCornerPlayer);
+        fullVideo.addEventListener("ended", closeCornerPlayer, { once: true });
         pipBodyEl.appendChild(fullVideo);
+        pipEl.hidden = false;
+
+        requestAnimationFrame(() => {
+          fullVideo.play().catch(() => {});
+        });
       } else {
         const fullImg = document.createElement("img");
         fullImg.src = ad.src;
         fullImg.alt = ad.title || "Publicidade";
         pipBodyEl.appendChild(fullImg);
+        pipEl.hidden = false;
       }
-      pipEl.hidden = false;
-    };
-
-    const closeCornerPlayer = () => {
-      if (!pipEl || !pipBodyEl) return;
-      const vid = pipBodyEl.querySelector("video");
-      if (vid) {
-        try { vid.pause(); vid.removeAttribute("src"); vid.load(); } catch {}
-      }
-      pipBodyEl.innerHTML = "";
-      pipEl.hidden = true;
-      scheduleNextSlide();
     };
 
     const scheduleNextSlide = () => {
@@ -387,22 +406,30 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     };
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) clearTimer();
-      else scheduleNextSlide();
+      if (document.hidden) {
+        clearTimer();
+        resetPipVideo();
+      } else {
+        scheduleNextSlide();
+      }
     });
     window.addEventListener("pagehide", () => {
       clearTimer();
+      resetPipVideo();
       saveIndex(currentIndex);
     });
     document.addEventListener("astro:before-swap", () => {
       clearTimer();
+      resetPipVideo();
       saveIndex(currentIndex);
     });
     window.addEventListener("pageshow", event => {
+      closeCornerPlayer();
       if (event.persisted) rotateOnReturn();
       else buildCarousel();
     });
     document.addEventListener("astro:page-load", () => {
+      closeCornerPlayer();
       if (slideElements.length === 0) buildCarousel();
       else rotateOnReturn();
     });
