@@ -4,6 +4,7 @@
       "title": "Insider",
       "type": "video",
       "src": "/media/ScreenRecording_12-16-2026 04-34-10_1.mov",
+      "poster": "/media/insider.jpg",
       "link": "https://www.insiderstore.com.br/",
       "previewSeconds": 10,
       "active": true
@@ -12,6 +13,7 @@
       "title": "Vero Moda",
       "type": "video",
       "src": "/media/ScreenRecording_12-18-2026 00-42-12_1(1).mov",
+      "poster": "/media/veromoda.jpg",
       "link": "https://www.veromoda.com/pt-pt",
       "previewSeconds": 10,
       "active": true
