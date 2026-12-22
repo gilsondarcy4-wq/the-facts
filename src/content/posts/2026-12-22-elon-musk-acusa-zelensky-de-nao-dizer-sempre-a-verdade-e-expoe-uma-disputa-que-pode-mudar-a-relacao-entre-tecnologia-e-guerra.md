@@ -4,7 +4,7 @@ title: >-
   pode mudar a relação entre tecnologia e guerra
 author: Redação The Facts
 pubDatetime: 2026-12-22T23:17:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Mundo
