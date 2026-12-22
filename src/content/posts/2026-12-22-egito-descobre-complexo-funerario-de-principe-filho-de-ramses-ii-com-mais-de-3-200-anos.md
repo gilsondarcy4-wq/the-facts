@@ -4,7 +4,7 @@ title: >-
   3.200 anos
 author: Redação The Facts
 pubDatetime: 2026-12-22T15:57:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - Cultura
