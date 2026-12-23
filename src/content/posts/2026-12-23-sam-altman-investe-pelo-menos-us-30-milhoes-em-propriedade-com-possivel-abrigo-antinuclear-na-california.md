@@ -4,7 +4,7 @@ title: >-
   ABRIGO ANTINUCLEAR NA CALIFÓRNIA
 author: Redação The Facts
 pubDatetime: 2026-12-23T01:33:00Z
-featured: false
+featured: true
 draft: false
 tags:
   - "Ciência "
