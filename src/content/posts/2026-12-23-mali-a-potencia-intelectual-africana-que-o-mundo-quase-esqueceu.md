@@ -6,7 +6,7 @@ featured: true
 draft: false
 tags:
   - Cultura
-ogImage: ../../assets/images/E1D84DBD-4D1E-4968-9ABD-6F0F497EA1B2.png
+ogImage: ../../assets/images/IMG_4121.jpeg
 gallery:
   - src: /media/IMG_4119.jpeg
     caption: >-
