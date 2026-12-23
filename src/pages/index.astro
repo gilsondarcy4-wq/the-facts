@@ -286,6 +286,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     let currentIndex = readSavedIndex();
     let slideTimer = null;
     let lastReturnTs = 0;
+    let lastReturnKey = "";
     let pipToken = 0;
     const slideElements = [];
 
@@ -343,7 +344,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
         fullVideo.controls = true;
         fullVideo.playsInline = true;
         fullVideo.setAttribute("webkit-playsinline", "");
-        fullVideo.preload = "auto";
+        fullVideo.preload = "metadata";
         fullVideo.muted = false;
         fullVideo.addEventListener("ended", () => {
           if (token === pipToken) closeCornerPlayer();
@@ -392,6 +393,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     };
 
     const buildCarousel = () => {
+      clearTimer();
       stageEl.innerHTML = "";
       slideElements.length = 0;
 
@@ -403,7 +405,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
         img.src = getCoverSrc(ad);
         img.alt = ad.title || "Publicidade";
         img.loading = "eager";
-        img.decoding = "async";
+        img.decoding = "sync";
         img.addEventListener("error", () => {
           if (img.src !== FALLBACK_POSTER) img.src = FALLBACK_POSTER;
         }, { once: true });
@@ -413,22 +415,32 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
         slideElements.push(slide);
       });
 
+      slotEl.style.display = "";
       updateOverlay(activeAds[currentIndex]);
       scheduleNextSlide();
     };
 
-    const handleReturn = persisted => {
+    const handleReturn = (persisted, source) => {
       if (document.hidden) return;
       const now = Date.now();
-      if (now - lastReturnTs < 400) return;
+      const key = `${window.location.pathname}:${persisted ? "p" : "n"}`;
+      if (key === lastReturnKey && now - lastReturnTs < 500) return;
+      lastReturnKey = key;
       lastReturnTs = now;
 
-      closeCornerPlayer();
-      if (persisted || slideElements.length > 0) {
-        const baseIndex = readSavedIndex();
-        currentIndex = activeAds.length > 1 ? (baseIndex + 1) % activeAds.length : baseIndex;
-        saveIndex(currentIndex);
+      if (pipEl) {
+        resetPipVideo();
+        pipEl.hidden = true;
       }
+
+      const saved = readSavedIndex();
+      if (persisted || (source === "page-load" && slideElements.length > 0)) {
+        currentIndex = activeAds.length > 1 ? (saved + 1) % activeAds.length : saved;
+        saveIndex(currentIndex);
+      } else {
+        currentIndex = saved;
+      }
+
       buildCarousel();
     };
 
@@ -458,8 +470,8 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       resetPipVideo();
       saveIndex(currentIndex);
     });
-    window.addEventListener("pageshow", event => handleReturn(Boolean(event.persisted)));
-    document.addEventListener("astro:page-load", () => handleReturn(false));
+    window.addEventListener("pageshow", event => handleReturn(Boolean(event.persisted), "pageshow"));
+    document.addEventListener("astro:page-load", () => handleReturn(false, "page-load"));
     pipCloseEl?.addEventListener("click", closeCornerPlayer);
 
     buildCarousel();
