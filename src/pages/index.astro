@@ -214,13 +214,13 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
   @keyframes tfPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.88); } }
   .tf-ad-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #f8fafc; }
   .tf-ad-hint { font-size: 10px; font-weight: 600; color: rgba(248, 250, 252, 0.68); }
-  .tf-ad-frame { position: relative; width: 100%; height: 142px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #090b0e; cursor: pointer; }
+  .tf-ad-frame { position: relative; width: 100%; height: 142px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #090b0e; cursor: pointer; touch-action: manipulation; }
   @media (min-width: 640px) { .tf-ad-frame { height: 168px; } }
   .tf-ad-stage, .tf-ad-slide { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .tf-ad-slide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.9s ease-in-out, visibility 0.9s ease-in-out; z-index: 0; }
+  .tf-ad-slide { opacity: 0; visibility: hidden; pointer-events: none; z-index: 0; }
   .tf-ad-slide.is-underlay { opacity: 1; visibility: visible; z-index: 1; }
   .tf-ad-slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
-  .tf-ad-slide img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background: #090b0e; }
+  .tf-ad-slide img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background: #14171c; }
   .tf-ad-vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to top, rgba(9, 11, 14, 0.82) 0%, rgba(9, 11, 14, 0.18) 48%, rgba(9, 11, 14, 0.05) 100%); }
   .tf-ad-caption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
   .tf-ad-brand { font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: 700; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -236,6 +236,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
 <script is:inline define:vars={{ initialAds }}>
   (() => {
     const slotEl = document.getElementById("tf-ad-slot");
+    const frameEl = document.getElementById("tf-ad-frame");
     const stageEl = document.getElementById("tf-ad-stage");
     const brandEl = document.getElementById("tf-ad-brand");
     const actionEl = document.getElementById("tf-ad-action");
@@ -245,7 +246,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     const pipBodyEl = document.getElementById("tf-pip-body");
     const pipCtaEl = document.getElementById("tf-pip-cta");
     const pipCloseEl = document.getElementById("tf-pip-close");
-    if (!slotEl || !stageEl) return;
+    if (!slotEl || !frameEl || !stageEl) return;
 
     const STORAGE_KEY = "tf_ad_last_index";
     const rawAds = Array.isArray(initialAds) ? initialAds : Array.isArray(initialAds?.ads) ? initialAds.ads : [];
@@ -257,9 +258,16 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       "data:image/svg+xml;utf8," +
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#14171c"/><text x="50%" y="50%" fill="#e2e8f0" font-family="sans-serif" font-size="22" text-anchor="middle" dominant-baseline="middle">PUBLICIDADE</text></svg>');
 
+    const encodeMediaUrl = url => {
+      const clean = String(url || "").trim();
+      if (!clean) return "";
+      if (clean.startsWith("data:") || clean.startsWith("blob:")) return clean;
+      try { return encodeURI(clean); } catch { return clean; }
+    };
+
     const getCoverSrc = ad => {
-      if (ad.poster && String(ad.poster).trim()) return String(ad.poster).trim();
-      if (ad.type !== "video" && ad.src) return String(ad.src).trim();
+      if (ad.poster && String(ad.poster).trim()) return encodeMediaUrl(ad.poster);
+      if (ad.type !== "video" && ad.src) return encodeMediaUrl(ad.src);
       return FALLBACK_POSTER;
     };
 
@@ -277,6 +285,8 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
 
     let currentIndex = readSavedIndex();
     let slideTimer = null;
+    let lastReturnTs = 0;
+    let pipToken = 0;
     const slideElements = [];
 
     const updateOverlay = ad => {
@@ -291,6 +301,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     };
 
     const resetPipVideo = () => {
+      pipToken += 1;
       if (!pipBodyEl) return;
       const oldVid = pipBodyEl.querySelector("video");
       if (oldVid) {
@@ -312,11 +323,12 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     };
 
     const openCornerPlayer = ad => {
+      if (!ad || !pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
       clearTimer();
-      if (!pipEl || !pipTitleEl || !pipBodyEl || !pipCtaEl) return;
-      pipTitleEl.textContent = ad.title || "Publicidade";
       resetPipVideo();
+      const token = pipToken;
 
+      pipTitleEl.textContent = ad.title || "Publicidade";
       if (ad.link) {
         pipCtaEl.href = ad.link;
         pipCtaEl.hidden = false;
@@ -326,22 +338,31 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
 
       if (ad.type === "video") {
         const fullVideo = document.createElement("video");
-        fullVideo.src = ad.src;
+        fullVideo.src = encodeMediaUrl(ad.src);
         fullVideo.poster = getCoverSrc(ad);
         fullVideo.controls = true;
         fullVideo.playsInline = true;
         fullVideo.setAttribute("webkit-playsinline", "");
-        fullVideo.preload = "metadata";
-        fullVideo.addEventListener("ended", closeCornerPlayer, { once: true });
+        fullVideo.preload = "auto";
+        fullVideo.muted = false;
+        fullVideo.addEventListener("ended", () => {
+          if (token === pipToken) closeCornerPlayer();
+        }, { once: true });
         pipBodyEl.appendChild(fullVideo);
         pipEl.hidden = false;
 
+        try {
+          fullVideo.load();
+          fullVideo.currentTime = 0;
+        } catch {}
+
         requestAnimationFrame(() => {
+          if (token !== pipToken) return;
           fullVideo.play().catch(() => {});
         });
       } else {
         const fullImg = document.createElement("img");
-        fullImg.src = ad.src;
+        fullImg.src = encodeMediaUrl(ad.src);
         fullImg.alt = ad.title || "Publicidade";
         pipBodyEl.appendChild(fullImg);
         pipEl.hidden = false;
@@ -388,7 +409,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
         }, { once: true });
 
         slide.appendChild(img);
-        slide.addEventListener("click", () => openCornerPlayer(ad));
         stageEl.appendChild(slide);
         slideElements.push(slide);
       });
@@ -397,13 +417,28 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       scheduleNextSlide();
     };
 
-    const rotateOnReturn = () => {
+    const handleReturn = persisted => {
       if (document.hidden) return;
-      const baseIndex = readSavedIndex();
-      currentIndex = activeAds.length > 1 ? (baseIndex + 1) % activeAds.length : baseIndex;
-      saveIndex(currentIndex);
+      const now = Date.now();
+      if (now - lastReturnTs < 400) return;
+      lastReturnTs = now;
+
+      closeCornerPlayer();
+      if (persisted || slideElements.length > 0) {
+        const baseIndex = readSavedIndex();
+        currentIndex = activeAds.length > 1 ? (baseIndex + 1) % activeAds.length : baseIndex;
+        saveIndex(currentIndex);
+      }
       buildCarousel();
     };
+
+    if (frameEl.dataset.tfBound !== "true") {
+      frameEl.dataset.tfBound = "true";
+      frameEl.addEventListener("click", () => {
+        const ad = activeAds[currentIndex] || activeAds[0];
+        if (ad) openCornerPlayer(ad);
+      });
+    }
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
@@ -423,16 +458,8 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       resetPipVideo();
       saveIndex(currentIndex);
     });
-    window.addEventListener("pageshow", event => {
-      closeCornerPlayer();
-      if (event.persisted) rotateOnReturn();
-      else buildCarousel();
-    });
-    document.addEventListener("astro:page-load", () => {
-      closeCornerPlayer();
-      if (slideElements.length === 0) buildCarousel();
-      else rotateOnReturn();
-    });
+    window.addEventListener("pageshow", event => handleReturn(Boolean(event.persisted)));
+    document.addEventListener("astro:page-load", () => handleReturn(false));
     pipCloseEl?.addEventListener("click", closeCornerPlayer);
 
     buildCarousel();
