@@ -216,10 +216,9 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
   .tf-ad-hint { font-size: 10px; font-weight: 600; color: rgba(248, 250, 252, 0.68); }
   .tf-ad-frame { position: relative; width: 100%; height: 142px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #090b0e; cursor: pointer; touch-action: manipulation; }
   @media (min-width: 640px) { .tf-ad-frame { height: 168px; } }
-  .tf-ad-stage, .tf-ad-slide { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .tf-ad-slide { opacity: 0; visibility: hidden; pointer-events: none; z-index: 0; }
-  .tf-ad-slide.is-underlay { opacity: 1; visibility: visible; z-index: 1; }
-  .tf-ad-slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
+  .tf-ad-stage { position: relative; width: 100%; height: 100%; }
+  .tf-ad-slide { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tf-ad-slide.is-active { display: block; z-index: 2; }
   .tf-ad-slide img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background: #14171c; }
   .tf-ad-vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to top, rgba(9, 11, 14, 0.82) 0%, rgba(9, 11, 14, 0.18) 48%, rgba(9, 11, 14, 0.05) 100%); }
   .tf-ad-caption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
@@ -285,17 +284,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
 
     let currentIndex = readSavedIndex();
     let slideTimer = null;
-    let lastReturnTs = 0;
-    let lastReturnKey = "";
     let pipToken = 0;
-    const slideElements = [];
-
-    const updateOverlay = ad => {
-      if (!ad) return;
-      if (brandEl) brandEl.textContent = ad.title || "Publicidade";
-      if (actionEl) actionEl.textContent = ad.type === "video" ? "Reproduzir vídeo →" : "Ampliar anúncio →";
-      if (hintEl) hintEl.textContent = ad.type === "video" ? "Toque para ver com som" : (ad.link ? "Toque para abrir e visitar" : "Toque para ampliar");
-    };
 
     const clearTimer = () => {
       if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
@@ -321,6 +310,47 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       resetPipVideo();
       pipEl.hidden = true;
       scheduleNextSlide();
+    };
+
+    const updateOverlay = ad => {
+      if (!ad) return;
+      if (brandEl) brandEl.textContent = ad.title || "Publicidade";
+      if (actionEl) actionEl.textContent = ad.type === "video" ? "Reproduzir vídeo →" : "Ampliar anúncio →";
+      if (hintEl) hintEl.textContent = ad.type === "video" ? "Toque para ver com som" : (ad.link ? "Toque para abrir e visitar" : "Toque para ampliar");
+    };
+
+    const renderSingleSlide = idx => {
+      currentIndex = ((idx % activeAds.length) + activeAds.length) % activeAds.length;
+      saveIndex(currentIndex);
+      const ad = activeAds[currentIndex];
+
+      stageEl.innerHTML = "";
+      const slide = document.createElement("div");
+      slide.className = "tf-ad-slide is-active";
+
+      const img = document.createElement("img");
+      img.src = getCoverSrc(ad);
+      img.alt = ad.title || "Publicidade";
+      img.loading = "eager";
+      img.decoding = "sync";
+      img.addEventListener("error", () => {
+        if (img.src !== FALLBACK_POSTER) img.src = FALLBACK_POSTER;
+      }, { once: true });
+
+      slide.appendChild(img);
+      stageEl.appendChild(slide);
+      slotEl.style.display = "";
+      updateOverlay(ad);
+    };
+
+    const scheduleNextSlide = () => {
+      clearTimer();
+      if ((pipEl && !pipEl.hidden) || activeAds.length <= 1) return;
+      const durationMs = Math.max(2, Number(activeAds[currentIndex]?.previewSeconds || 10)) * 1000;
+      slideTimer = window.setTimeout(() => {
+        renderSingleSlide(currentIndex + 1);
+        scheduleNextSlide();
+      }, durationMs);
     };
 
     const openCornerPlayer = ad => {
@@ -370,80 +400,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       }
     };
 
-    const scheduleNextSlide = () => {
-      clearTimer();
-      if ((pipEl && !pipEl.hidden) || activeAds.length <= 1) return;
-      const durationMs = Math.max(2, Number(activeAds[currentIndex]?.previewSeconds || 8)) * 1000;
-      slideTimer = window.setTimeout(() => setActiveSlide(currentIndex + 1), durationMs);
-    };
-
-    const setActiveSlide = nextIndex => {
-      const prevIndex = currentIndex;
-      currentIndex = ((nextIndex % activeAds.length) + activeAds.length) % activeAds.length;
-      saveIndex(currentIndex);
-
-      slideElements.forEach((slide, idx) => {
-        slide.classList.remove("is-underlay", "is-active");
-        if (idx === prevIndex && prevIndex !== currentIndex) slide.classList.add("is-underlay");
-        if (idx === currentIndex) slide.classList.add("is-active");
-      });
-
-      updateOverlay(activeAds[currentIndex]);
-      scheduleNextSlide();
-    };
-
-    const buildCarousel = () => {
-      clearTimer();
-      stageEl.innerHTML = "";
-      slideElements.length = 0;
-
-      activeAds.forEach((ad, idx) => {
-        const slide = document.createElement("div");
-        slide.className = "tf-ad-slide" + (idx === currentIndex ? " is-active" : "");
-
-        const img = document.createElement("img");
-        img.src = getCoverSrc(ad);
-        img.alt = ad.title || "Publicidade";
-        img.loading = "eager";
-        img.decoding = "sync";
-        img.addEventListener("error", () => {
-          if (img.src !== FALLBACK_POSTER) img.src = FALLBACK_POSTER;
-        }, { once: true });
-
-        slide.appendChild(img);
-        stageEl.appendChild(slide);
-        slideElements.push(slide);
-      });
-
-      slotEl.style.display = "";
-      updateOverlay(activeAds[currentIndex]);
-      scheduleNextSlide();
-    };
-
-    const handleReturn = (persisted, source) => {
-      if (document.hidden) return;
-      const now = Date.now();
-      const key = `${window.location.pathname}:${persisted ? "p" : "n"}`;
-      if (key === lastReturnKey && now - lastReturnTs < 500) return;
-      lastReturnKey = key;
-      lastReturnTs = now;
-
-      if (pipEl) {
-        resetPipVideo();
-        pipEl.hidden = true;
-      }
-
-      const saved = readSavedIndex();
-      if (persisted || (source === "page-load" && slideElements.length > 0)) {
-        currentIndex = activeAds.length > 1 ? (saved + 1) % activeAds.length : saved;
-        saveIndex(currentIndex);
-      } else {
-        currentIndex = saved;
-      }
-
-      buildCarousel();
-    };
-
     if (frameEl.dataset.tfBound !== "true") {
       frameEl.dataset.tfBound = "true";
       frameEl.addEventListener("click", () => {
@@ -452,11 +408,22 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       });
     }
 
+    const syncOnReturn = persisted => {
+      clearTimer();
+      resetPipVideo();
+      if (pipEl) pipEl.hidden = true;
+      const saved = readSavedIndex();
+      const nextIdx = persisted && activeAds.length > 1 ? (saved + 1) % activeAds.length : saved;
+      renderSingleSlide(nextIdx);
+      scheduleNextSlide();
+    };
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         clearTimer();
         resetPipVideo();
       } else {
+        renderSingleSlide(currentIndex);
         scheduleNextSlide();
       }
     });
@@ -470,11 +437,12 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       resetPipVideo();
       saveIndex(currentIndex);
     });
-    window.addEventListener("pageshow", event => handleReturn(Boolean(event.persisted), "pageshow"));
-    document.addEventListener("astro:page-load", () => handleReturn(false, "page-load"));
+    window.addEventListener("pageshow", event => syncOnReturn(Boolean(event.persisted)));
+    document.addEventListener("astro:page-load", () => syncOnReturn(false));
     pipCloseEl?.addEventListener("click", closeCornerPlayer);
 
-    buildCarousel();
+    renderSingleSlide(currentIndex);
+    scheduleNextSlide();
   })();
 
   (() => {
