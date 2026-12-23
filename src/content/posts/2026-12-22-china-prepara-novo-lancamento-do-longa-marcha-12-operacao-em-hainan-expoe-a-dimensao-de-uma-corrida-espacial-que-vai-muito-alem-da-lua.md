@@ -7,7 +7,13 @@ pubDatetime: 2026-12-22T19:43:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - "Ciência "
+ogImage: ../../assets/images/IMG_4089.jpeg
+videos:
+  - src: /media/ScreenRecording_12-22-2026 19-41-42_1(1)(1).mov
+    caption: >-
+      Transporte do foguete mobiliza a infraestrutura terrestre e exige atenção
+      dos condutores. 
 description: >-
   Transporte do foguete mobiliza a infraestrutura terrestre e exige atenção dos
   condutores. Lançamento está previsto para 29 de dezembro, condicionado às
