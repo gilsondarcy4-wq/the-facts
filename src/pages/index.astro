@@ -319,17 +319,15 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       if (hintEl) hintEl.textContent = ad.type === "video" ? "Toque para ver com som" : (ad.link ? "Toque para abrir e visitar" : "Toque para ampliar");
     };
 
-    const renderSingleSlide = idx => {
+    const paintSlideNow = idx => {
       currentIndex = ((idx % activeAds.length) + activeAds.length) % activeAds.length;
       saveIndex(currentIndex);
       const ad = activeAds[currentIndex];
 
-      stageEl.innerHTML = "";
-      const slide = document.createElement("div");
-      slide.className = "tf-ad-slide is-active";
+      updateOverlay(ad);
+      slotEl.style.display = "";
 
       const img = document.createElement("img");
-      img.src = getCoverSrc(ad);
       img.alt = ad.title || "Publicidade";
       img.loading = "eager";
       img.decoding = "sync";
@@ -337,10 +335,12 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
         if (img.src !== FALLBACK_POSTER) img.src = FALLBACK_POSTER;
       }, { once: true });
 
+      const slide = document.createElement("div");
+      slide.className = "tf-ad-slide is-active";
       slide.appendChild(img);
-      stageEl.appendChild(slide);
-      slotEl.style.display = "";
-      updateOverlay(ad);
+
+      stageEl.replaceChildren(slide);
+      img.src = getCoverSrc(ad);
     };
 
     const scheduleNextSlide = () => {
@@ -348,7 +348,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       if ((pipEl && !pipEl.hidden) || activeAds.length <= 1) return;
       const durationMs = Math.max(2, Number(activeAds[currentIndex]?.previewSeconds || 10)) * 1000;
       slideTimer = window.setTimeout(() => {
-        renderSingleSlide(currentIndex + 1);
+        paintSlideNow(currentIndex + 1);
         scheduleNextSlide();
       }, durationMs);
     };
@@ -412,10 +412,20 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       clearTimer();
       resetPipVideo();
       if (pipEl) pipEl.hidden = true;
+
       const saved = readSavedIndex();
       const nextIdx = persisted && activeAds.length > 1 ? (saved + 1) % activeAds.length : saved;
-      renderSingleSlide(nextIdx);
-      scheduleNextSlide();
+      paintSlideNow(nextIdx);
+
+      requestAnimationFrame(() => {
+        const currentImg = stageEl.querySelector("img");
+        const ad = activeAds[currentIndex];
+        if (currentImg && ad && (!currentImg.complete || currentImg.naturalWidth === 0)) {
+          const base = getCoverSrc(ad);
+          currentImg.src = base.includes("?") ? `${base}&r=${Date.now()}` : `${base}?r=${Date.now()}`;
+        }
+        scheduleNextSlide();
+      });
     };
 
     document.addEventListener("visibilitychange", () => {
@@ -423,7 +433,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
         clearTimer();
         resetPipVideo();
       } else {
-        renderSingleSlide(currentIndex);
+        paintSlideNow(currentIndex);
         scheduleNextSlide();
       }
     });
@@ -441,7 +451,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     document.addEventListener("astro:page-load", () => syncOnReturn(false));
     pipCloseEl?.addEventListener("click", closeCornerPlayer);
 
-    renderSingleSlide(currentIndex);
+    paintSlideNow(currentIndex);
     scheduleNextSlide();
   })();
 
