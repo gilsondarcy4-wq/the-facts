@@ -9,6 +9,9 @@ draft: false
 tags:
   - "Política "
 ogImage: ../../assets/images/IMG_4336.jpeg
+videos:
+  - src: /media/ScreenRecording_12-24-2026 01-26-26_1(1)(1)(1).mov
+    caption: "Reportagem "
 gallery:
   - src: /media/IMG_4337.webp
     caption: Princesa Aiko
