@@ -7,7 +7,7 @@ pubDatetime: 2026-12-25T20:19:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - Mundo
 ogImage: ../../assets/images/IMG_4413.jpeg
 videos:
   - src: /media/ScreenRecording_12-25-2026 20-25-10_1(1).mov
