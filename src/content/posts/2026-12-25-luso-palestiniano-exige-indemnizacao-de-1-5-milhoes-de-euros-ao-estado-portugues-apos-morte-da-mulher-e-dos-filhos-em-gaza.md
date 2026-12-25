@@ -4,10 +4,10 @@ title: >-
   português após morte da mulher e dos filhos em Gaza
 author: Redação The Facts
 pubDatetime: 2026-12-25T13:50:00Z
-featured: false
+featured: true
 draft: false
 tags:
-  - Atualidade
+  - Mundo
 ogImage: ../../assets/images/IMG_4398.jpeg
 gallery:
   - src: /media/IMG_4400.jpeg
