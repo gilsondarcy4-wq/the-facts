@@ -4,10 +4,10 @@ title: >-
   tropeços de peso
 author: Redação The Facts
 pubDatetime: 2026-12-26T21:05:00Z
-featured: false
+featured: true
 draft: false
 tags:
-  - Atualidade
+  - "Desporto "
 ogImage: ../../assets/images/IMG_4543.jpeg
 videos:
   - src: /media/ScreenRecording_12-26-2026 20-49-18_1(1)(1)(1).mov
