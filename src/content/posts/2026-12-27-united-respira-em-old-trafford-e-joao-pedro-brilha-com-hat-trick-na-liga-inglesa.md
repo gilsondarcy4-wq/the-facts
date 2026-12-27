@@ -7,7 +7,7 @@ pubDatetime: 2026-12-27T20:59:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - Desporto
 ogImage: ../../assets/images/IMG_4631.jpeg
 videos:
   - src: /media/ScreenRecording_12-27-2026 20-52-16_1(1)(1)(1).mov
