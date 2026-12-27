@@ -4,7 +4,7 @@ title: >-
   nas mãos de crianças
 author: Redação The Facts
 pubDatetime: 2026-12-26T21:55:00Z
-featured: true
+featured: false
 draft: false
 tags:
   - Mundo
