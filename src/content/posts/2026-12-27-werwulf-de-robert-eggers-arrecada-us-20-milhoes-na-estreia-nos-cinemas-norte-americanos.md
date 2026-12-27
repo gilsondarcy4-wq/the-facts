@@ -11,6 +11,7 @@ tags:
 ogImage: ../../assets/images/IMG_4648.jpeg
 videos:
   - src: /media/ScreenRecording_12-27-2026 21-58-40_1(1)(1)(1).mov
+    caption: "Triler "
 description: >-
   Novo filme de terror gótico do realizador de ‘Nosferatu’ estreou no Natal e
   alcançou o segundo maior resultado de abertura da carreira do cineasta, apesar
