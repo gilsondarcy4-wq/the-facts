@@ -248,6 +248,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     if (!slotEl || !frameEl || !stageEl) return;
 
     const STORAGE_KEY = "tf_ad_last_index";
+    const RELOAD_GUARD_KEY = "tf_ad_reload_once";
     const rawAds = Array.isArray(initialAds) ? initialAds : Array.isArray(initialAds?.ads) ? initialAds.ads : [];
     const activeAds = rawAds.filter(a => a && a.active && a.src);
     if (!activeAds.length) { slotEl.style.display = "none"; return; }
@@ -403,7 +404,9 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     if (frameEl.dataset.tfBound !== "true") {
       frameEl.dataset.tfBound = "true";
       frameEl.addEventListener("click", () => {
-        const ad = activeAds[currentIndex] || activeAds[0];
+        const idx = readSavedIndex();
+        const ad = activeAds[currentIndex] || activeAds[idx] || activeAds[0];
+        if (!stageEl.querySelector("img")) paintSlideNow(idx);
         if (ad) openCornerPlayer(ad);
       });
     }
@@ -428,6 +431,22 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       });
     };
 
+    const verifyAdAfterReturn = () => {
+      window.setTimeout(() => {
+        const img = stageEl.querySelector("img");
+        const brandText = (brandEl?.textContent || "").trim();
+        const cameFromPost = /\/posts\//.test(document.referrer || "");
+        if (!img || img.naturalWidth === 0 || (cameFromPost && brandText === "Publicidade")) {
+          if (sessionStorage.getItem(RELOAD_GUARD_KEY) !== "1") {
+            sessionStorage.setItem(RELOAD_GUARD_KEY, "1");
+            window.location.reload();
+          }
+        } else {
+          sessionStorage.removeItem(RELOAD_GUARD_KEY);
+        }
+      }, 200);
+    };
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         clearTimer();
@@ -447,8 +466,14 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       resetPipVideo();
       saveIndex(currentIndex);
     });
-    window.addEventListener("pageshow", event => syncOnReturn(Boolean(event.persisted)));
-    document.addEventListener("astro:page-load", () => syncOnReturn(false));
+    window.addEventListener("pageshow", event => {
+      syncOnReturn(Boolean(event.persisted));
+      verifyAdAfterReturn();
+    });
+    document.addEventListener("astro:page-load", () => {
+      syncOnReturn(false);
+      verifyAdAfterReturn();
+    });
     pipCloseEl?.addEventListener("click", closeCornerPlayer);
 
     paintSlideNow(currentIndex);
