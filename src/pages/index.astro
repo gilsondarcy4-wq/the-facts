@@ -204,7 +204,6 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
   </aside>
   <Footer />
 </Layout>
-
 <style>
   :global(#recent-posts p), :global(#editorial-sections p) { display: none !important; }
   .tf-ad-showcase { border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 12px; overflow: hidden; background: #0d0f12; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); }
@@ -248,7 +247,7 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
     if (!slotEl || !frameEl || !stageEl) return;
 
     const STORAGE_KEY = "tf_ad_last_index";
-    const RELOAD_GUARD_KEY = "tf_ad_reload_once";
+    const LAST_RELOAD_KEY = "tf_ad_last_reload";
     const rawAds = Array.isArray(initialAds) ? initialAds : Array.isArray(initialAds?.ads) ? initialAds.ads : [];
     const activeAds = rawAds.filter(a => a && a.active && a.src);
     if (!activeAds.length) { slotEl.style.display = "none"; return; }
@@ -340,7 +339,8 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       slide.className = "tf-ad-slide is-active";
       slide.appendChild(img);
 
-      stageEl.replaceChildren(slide);
+      stageEl.innerHTML = "";
+      stageEl.appendChild(slide);
       img.src = getCoverSrc(ad);
     };
 
@@ -419,32 +419,23 @@ const getPostUrl = (post: (typeof sortedPosts)[number]) =>
       const saved = readSavedIndex();
       const nextIdx = persisted && activeAds.length > 1 ? (saved + 1) % activeAds.length : saved;
       paintSlideNow(nextIdx);
-
-      requestAnimationFrame(() => {
-        const currentImg = stageEl.querySelector("img");
-        const ad = activeAds[currentIndex];
-        if (currentImg && ad && (!currentImg.complete || currentImg.naturalWidth === 0)) {
-          const base = getCoverSrc(ad);
-          currentImg.src = base.includes("?") ? `${base}&r=${Date.now()}` : `${base}?r=${Date.now()}`;
-        }
-        scheduleNextSlide();
-      });
+      scheduleNextSlide();
     };
 
     const verifyAdAfterReturn = () => {
       window.setTimeout(() => {
         const img = stageEl.querySelector("img");
         const brandText = (brandEl?.textContent || "").trim();
-        const cameFromPost = /\/posts\//.test(document.referrer || "");
-        if (!img || img.naturalWidth === 0 || (cameFromPost && brandText === "Publicidade")) {
-          if (sessionStorage.getItem(RELOAD_GUARD_KEY) !== "1") {
-            sessionStorage.setItem(RELOAD_GUARD_KEY, "1");
-            window.location.reload();
-          }
-        } else {
-          sessionStorage.removeItem(RELOAD_GUARD_KEY);
+        const isBroken = !img || !img.complete || img.naturalWidth === 0 || brandText === "Publicidade";
+        if (!isBroken) return;
+
+        const lastReload = Number(sessionStorage.getItem(LAST_RELOAD_KEY) || "0");
+        const now = Date.now();
+        if (now - lastReload > 2000) {
+          sessionStorage.setItem(LAST_RELOAD_KEY, String(now));
+          window.location.reload();
         }
-      }, 200);
+      }, 250);
     };
 
     document.addEventListener("visibilitychange", () => {
