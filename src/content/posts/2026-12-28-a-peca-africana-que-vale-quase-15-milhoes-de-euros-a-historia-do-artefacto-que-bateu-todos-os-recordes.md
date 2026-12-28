@@ -7,7 +7,7 @@ pubDatetime: 2026-12-28T00:01:00Z
 featured: true
 draft: false
 tags:
-  - Cultura
+  - Arte
 ogImage: ../../assets/images/IMG_4683.jpeg
 gallery:
   - src: /media/IMG_4684.jpeg
