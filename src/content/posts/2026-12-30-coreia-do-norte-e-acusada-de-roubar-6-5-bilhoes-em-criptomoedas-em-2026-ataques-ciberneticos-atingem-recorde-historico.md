@@ -7,7 +7,11 @@ pubDatetime: 2026-12-30T23:19:00Z
 featured: false
 draft: false
 tags:
-  - Atualidade
+  - Mundo
+ogImage: ../../assets/images/IMG_4795.jpeg
+gallery:
+  - src: /media/IMG_4794.jpeg
+  - src: /media/IMG_4792.jpeg
 description: >-
   Serviço de inteligência da Coreia do Sul atribui ao regime de Pyongyang uma
   série de operações contra empresas estrangeiras. Roubo bilionário, incluindo
